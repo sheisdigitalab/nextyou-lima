@@ -127,7 +127,7 @@ const iconos = {
         )
       }
 
-      <p class="res__toca">{v3 ? 'Toca cada camino para compararlos. Los puntos indican lo cerca que está de tus pistas.' : 'Toca cada uno para ver de qué va y cómo llegar.'}</p>
+      {!v3 && <p class="res__toca">Toca cada uno para ver de qué va y cómo llegar.</p>}
 
       <section class="mp" data-mapa data-sel="0" aria-label="Mapa de tus caminos">
         <div class="mp__tu"><span class="mp__punto" aria-hidden="true"></span><b>Tú</b></div>
@@ -156,6 +156,8 @@ const iconos = {
           }
         </div>
       </section>
+
+      {v3 && <p class="res__toca">Toca cada camino para compararlos. Los puntos indican lo cerca que está de tus pistas.</p>}
 
       <nav class="mp__fija" aria-label="Cambiar de camino" data-fija>
         {

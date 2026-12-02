@@ -118,94 +118,40 @@
 /* La entradilla, en una sola línea en ordenador (en móvil se parte porque no cabe) */
 :root main.res.res--claro.res--v3 .res__lead { max-width: none; }
 
-/* ===================== Aire: nada apelotonado, en toda la página (primero móvil) ===================== */
-/* Página y cabecera */
-:root main.res.res--claro.res--v3 { padding-block: 2.5rem 5rem; }
-:root main.res.res--claro.res--v3 .res__caja { gap: 3rem; }
-:root main.res.res--claro.res--v3 .res__cab { gap: 1.25rem; }
-:root main.res.res--claro.res--v3 .res__lead { line-height: 1.65; }
-/* «Según tus respuestas» */
-:root main.res.res--claro.res--v3 .perfil { padding: 1.75rem 1.5rem; gap: 1.25rem; }
-:root main.res.res--claro.res--v3 .perfil__rasgo { padding-block: 1.375rem; }
-:root main.res.res--claro.res--v3 .perfil__rasgo:first-child { padding-top: 0.25rem; }
-:root main.res.res--claro.res--v3 .perfil__rasgo:last-child { padding-bottom: 0; }
-:root main.res.res--claro.res--v3 .perfil__tx { gap: 0.55rem; }
-:root main.res.res--claro.res--v3 .perfil__tx > span { margin-top: 0.15rem; line-height: 1.55; }
-/* Los tres caminos */
-:root main.res.res--claro.res--v3 .res__toca { line-height: 1.6; }
-:root main.res.res--claro.res--v3 .mp { margin-top: -1.25rem; }
-:root main.res.res--claro.res--v3 .mp__destinos { gap: 1rem; }
-:root main.res.res--claro.res--v3 .mp__dest { column-gap: 1rem; row-gap: 0.5rem; padding: 1.5rem 1.25rem; }
-:root main.res.res--claro.res--v3 .mp__pie { margin-top: 0.875rem; padding-top: 1.125rem; }
-/* Ficha del camino */
-:root main.res.res--claro.res--v3 .mp__panel { gap: 4rem; padding: 2.25rem 1.375rem 2.5rem; }
+/* ===================== Espaciado: las medidas del prototipo (compacto) ===================== */
+:root main.res.res--claro.res--v3 { padding-block: clamp(2rem, 7vh, 4.5rem) 4rem; }
+:root main.res.res--claro.res--v3 .res__caja { gap: 0; }
+:root main.res.res--claro.res--v3 .res__cab { gap: 1.25rem; margin-bottom: 1.5rem; }
+:root main.res.res--claro.res--v3 .perfil { margin-bottom: 2rem; gap: 0.375rem; }
+:root main.res.res--claro.res--v3 .perfil__rasgo { padding-block: 0.625rem; }
+:root main.res.res--claro.res--v3 .perfil__tx { gap: 0.25rem; }
+:root main.res.res--claro.res--v3 .mp { margin: 0; }
+:root main.res.res--claro.res--v3 .res__toca { margin: 0.5rem 0 1.75rem; line-height: 1.5; }
+/* Ficha */
+:root main.res.res--claro.res--v3 .mp__panel { gap: 2.5rem; padding: clamp(1.375rem, 4vw, 3rem); }
 :root main.res.res--claro.res--v3 .mp__cab { gap: 0; justify-items: start; }
-:root main.res.res--claro.res--v3 .mp__sup { line-height: 1.6; }
-:root main.res.res--claro.res--v3 .mp__cab .mp__def { margin: 1.25rem 0 0; line-height: 1.55; }
-:root main.res.res--claro.res--v3 .mp__cab .mp__h2 { margin-top: 0.875rem; line-height: 1.12; }
-:root main.res.res--claro.res--v3 .mp__cab .mp__chips { margin-top: 1.75rem; gap: 0.75rem; }
-:root main.res.res--claro.res--v3 .mp__chips li { min-height: 40px; padding: 0 1.25rem; }
-:root main.res.res--claro.res--v3 .mp__cab .mp__ej { order: -1; margin: 0 0 1.25rem; }
-:root main.res.res--claro.res--v3 .mp__bloque { gap: 1.5rem; }
-:root main.res.res--claro.res--v3 .mp__h3 { line-height: 1.25; }
-:root main.res.res--claro.res--v3 .mp__dato { column-gap: 0.875rem; row-gap: 1rem; padding-block: 2rem; }
-:root main.res.res--claro.res--v3 .mp__dato:first-child { padding-top: 0.25rem; }
+:root main.res.res--claro.res--v3 .mp__cab .mp__def { margin: 0.75rem 0 0.25rem; }
+:root main.res.res--claro.res--v3 .mp__cab .mp__chips { margin-top: 1rem; gap: 0.5rem; }
+:root main.res.res--claro.res--v3 .mp__bloque { gap: 0.625rem; }
+:root main.res.res--claro.res--v3 .mp__dato { row-gap: 0.625rem; padding-block: 1.25rem 1.375rem; }
+:root main.res.res--claro.res--v3 .mp__dato:first-child { padding-top: 0.75rem; }
 :root main.res.res--claro.res--v3 .mp__datos dd,
-:root main.res.res--claro.res--v3 .mp__p { line-height: 1.75; }
-:root main.res.res--claro.res--v3 .mp__par { row-gap: 3.5rem; }
-:root main.res.res--claro.res--v3 .mp__ref { margin-top: 0.25rem; line-height: 1.55; }
-/* Cómo llegar */
-:root main.res.res--claro.res--v3 .clh { gap: 1.5rem 2rem; margin-bottom: 0.5rem; }
-:root main.res.res--claro.res--v3 .clh .donde__op { gap: 0.625rem; }
-:root main.res.res--claro.res--v3 .clh .donde__b { min-height: 44px; padding: 0 1.125rem; }
-:root main.res--claro.res--v3 .clc__pie { margin-top: 2rem; line-height: 1.6; }
+:root main.res.res--claro.res--v3 .mp__p { line-height: 1.55; }
+:root main.res.res--claro.res--v3 .mp__par { row-gap: 1.75rem; }
+:root main.res.res--claro.res--v3 .clh { margin-bottom: 0.625rem; }
 /* Acompañamiento y cierre */
-:root main.res.res--claro.res--v3 .rc { margin-top: 1rem; padding: 2.25rem 1.5rem; gap: 2rem; }
-:root main.res.res--claro.res--v3 .rc__tit { margin-top: 1.125rem; line-height: 1.15; }
-:root main.res.res--claro.res--v3 .rc__lista { margin-top: 1.75rem; gap: 1.125rem 2rem; }
-:root main.res.res--claro.res--v3 .res__cierre { margin-top: 2rem; padding-top: 3.5rem; }
-:root main.res.res--claro.res--v3 .res__cierre-t { line-height: 1.35; }
-:root main.res.res--claro.res--v3 .res__cierre-b { gap: 1.25rem 2rem; margin-top: 2.25rem; }
-
+:root main.res.res--claro.res--v3 .rc { margin-top: 2rem; }
+:root main.res.res--claro.res--v3 .res__cierre { margin-top: 2.5rem; padding-top: 2rem; }
 @media (min-width: 48rem) {
-  :root main.res.res--claro.res--v3 { padding-block: 4.5rem 7rem; }
-  :root main.res.res--claro.res--v3 .res__caja { gap: 3.75rem; }
-  :root main.res.res--claro.res--v3 .perfil { padding: 2.5rem 2.75rem 2.75rem; gap: 1.5rem; }
-  :root main.res.res--claro.res--v3 .perfil__rasgo { padding: 0.5rem 2.5rem 0.5rem 0; }
+  :root main.res.res--claro.res--v3 .perfil__rasgo { padding: 0.625rem 2.5rem 0.625rem 0; }
   :root main.res.res--claro.res--v3 .perfil__rasgo + .perfil__rasgo { padding-right: 0; padding-left: 2.5rem; }
-  :root main.res.res--claro.res--v3 .mp { margin-top: -1.75rem; }
-  :root main.res.res--claro.res--v3 .mp__destinos { gap: 1.5rem; }
-  :root main.res.res--claro.res--v3 .mp__dest { grid-template-columns: 40px minmax(0, 1fr) 48px; column-gap: 0.75rem; padding: 1.75rem 1.25rem 1.625rem; }
+  :root main.res.res--claro.res--v3 .mp__dato:nth-child(2) { padding-top: 0.75rem; }
+  :root main.res.res--claro.res--v3 .mp__datos { column-gap: 3.5rem; }
+  :root main.res.res--claro.res--v3 .mp__par { column-gap: 3.5rem; }
+  /* Que «Creación de contenido» quepa en una línea */
+  :root main.res.res--claro.res--v3 .mp__dest { grid-template-columns: 40px minmax(0, 1fr) 48px; column-gap: 0.75rem; }
   :root main.res.res--claro.res--v3 .mp__ico { width: 48px; height: 48px; }
-  :root main.res.res--claro.res--v3 .mp__panel { gap: 5.5rem; padding: 4rem 4rem 4.5rem; }
-  :root main.res.res--claro.res--v3 .mp__panel .mp__ej { position: absolute; top: 4rem; right: 4rem; margin: 0; }
-  :root main.res.res--claro.res--v3 .mp__datos { column-gap: 5rem; }
-  :root main.res.res--claro.res--v3 .mp__dato:nth-child(2) { padding-top: 0.25rem; }
-  :root main.res.res--claro.res--v3 .mp__bloque { gap: 2rem; }
-  :root main.res.res--claro.res--v3 .mp__par { column-gap: 5rem; }
-  :root main.res.res--claro.res--v3 .mp__par .mp__bloque { gap: 1.25rem; }
-  :root main.res.res--claro.res--v3 .rc { padding: 3.25rem 3.5rem; gap: 3rem; }
-  :root main.res.res--claro.res--v3 .res__cierre { margin-top: 2.5rem; padding-top: 4.5rem; }
 }
-@media (min-width: 64rem) {
-}
-
-@media (min-width: 48rem) {
-  /* Las tres columnas de «Según tus respuestas», a la misma altura */
-  :root main.res.res--claro.res--v3 .perfil__rasgo:first-child { padding-top: 0.5rem; }
-  :root main.res.res--claro.res--v3 .perfil__rasgo:last-child { padding-bottom: 0.5rem; }
-}
-/* Panel lateral: el mismo aire que la página */
-:root main.res--claro.res--v3 dialog.cld .cld__in { gap: 2rem; padding-top: 2rem; padding-bottom: 3rem; }
-:root main.res--claro.res--v3 dialog.cld .cl__qa { gap: 1rem; }
-:root main.res--claro.res--v3 dialog.cld .cl__d { gap: 0.45rem; padding: 18px 20px; }
-:root main.res--claro.res--v3 dialog.cld .cl__ex { gap: 1rem; }
-:root main.res--claro.res--v3 dialog.cld .cl__ex > div { padding: 22px 22px; }
-:root main.res--claro.res--v3 dialog.cld .cl__ex h4 { margin-bottom: 0.9rem; }
-:root main.res--claro.res--v3 dialog.cld .cl__ex li { padding-block: 6px; line-height: 1.5; }
-:root main.res--claro.res--v3 dialog.cld .cld__tip { padding: 1.125rem 1.25rem; }
-:root main.res--claro.res--v3 dialog.cld .cl__when { padding: 18px 20px; line-height: 1.6; }
-:root main.res--claro.res--v3 dialog.cld .cl__when + .cl__when { margin-top: -0.75rem; }
 
 /* ===== Tarjetas de «Cómo llegar»: compactas, con las proporciones del prototipo, en blanco ===== */
 :root main.res--claro.res--v3 .clc__lista { gap: 0.875rem; }
