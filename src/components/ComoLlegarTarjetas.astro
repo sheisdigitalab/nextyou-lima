@@ -12,8 +12,10 @@ interface Props {
   id: string;
   camino?: CaminoV2;
   vias?: Via[];
+  // Máximo de tarjetas (las primeras). Sin valor, salen todas
+  max?: number;
 }
-const { id, camino, vias } = Astro.props;
+const { id, camino, vias, max } = Astro.props;
 const COMUNIDADES = ['cat', 'mad', 'val', 'and'] as const;
 // PENDIENTE CLIENTA: todavía no hay datos para estudiar fuera
 const AVISO_INT = 'Todavía no tenemos centros ni precios para estudiar fuera de España.';
@@ -81,6 +83,7 @@ const PRECIO_DESDE: Record<string, string> = {
 // Todos los centros llevan la misma línea: estrellas, nota (o cómo se entra) y precio. Lo que no trae el centro sale del
 // dato de la comunidad solo si es público; si no, se pide consultarlo. Turno y modalidad van junto a la ciudad.
 const precioPublico = (valor = '') => (valor.includes('€') ? valor.replace(/^Unos /, '').replace(' € al año', ' €/año') : 'Pregunta el precio');
+if (max && fichas.length > max) fichas.length = max;
 fichas.forEach((f) => f.regiones.forEach((r) => r.centros.forEach((z) => {
   const desde = z.tipo === 'Privada' ? PRECIO_DESDE[z.nombre] : undefined;
   const nota = z.tags.find((x) => /^nota|sin nota|prueba|entrevista/i.test(x));

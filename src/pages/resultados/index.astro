@@ -23,12 +23,21 @@ import { comoLlegar, COMUNIDADES, ESTADOS, TEXTOS, datosDe, dondeDe, type Centro
 
 // Bloque del coach: 'C' = banda discreta (la que se ve) · 'B' = «tus 3 caminos llevan al coach» (montada, oculta)
 // Tema de la página: 'negro' (la de siempre) o 'crema' (/resultados-crema/, mismo diseño sobre fondo crema)
-const tema: 'negro' | 'crema' | 'claro' = Astro.props.tema ?? 'negro';
+const tema: 'negro' | 'crema' | 'claro' | 'v3' = Astro.props.tema ?? 'negro';
 const coachVariante: 'C' | 'B' = 'C';
 // Versión 1 (la negra): «Cómo llegar» en tarjetas con panel lateral, comunidades solo ahí (más «Internacional») y menos lima
 const v1 = tema !== 'crema';
 // 'claro' (/resultados-crema-v2/) es la v1 con las mismas clases más .res--claro, que solo cambia colores
-const clases = tema === 'claro' ? 'negro res--claro' : tema;
+const clases = tema === 'claro' ? 'negro res--claro' : tema === 'v3' ? 'negro res--claro res--v3' : tema;
+// 'v3' (/resultados-v3/): diseño del prototipo «Test NextYou v3». Los valores de «Conecta con…» son de ejemplo, como los caminos
+const v3 = tema === 'v3';
+const conecta = [9, 7, 3];
+// «Según tus respuestas» de la v3: de ejemplo (del prototipo); los reales salen de las respuestas del test
+const pistas = [
+  { verbo: 'Te engancha', pista: 'Traducir lo complejo', respuesta: 'Qué historia hay detrás de una noticia' },
+  { verbo: 'Lo resuelves', pista: 'Perseverancia', respuesta: 'Me pongo con la parte que nadie sabe resolver' },
+  { verbo: 'Te llena', pista: 'Intención visual', respuesta: 'Que no se parezca a nada de lo que había' },
+];
 const dondeV1 = [...COMUNIDADES, { id: 'int', nombre: 'Internacional' }];
 // Fila «Envíame mis caminos» / «Compartir»: solo diseño, sin funcionalidad ni datos (pon false para quitarla)
 const mostrarGuardar = false;
@@ -84,8 +93,14 @@ const iconos = {
 
       {/* PENDIENTE CLIENTA: rasgos de ejemplo; los reales dependen de la lógica del test */}
       <section class="perfil" aria-labelledby="perfil-tit">
-        <p id="perfil-tit" class="mp__sup">{perfil.eti}</p>
-        <ul class="perfil__lista" role="list">
+        <p id="perfil-tit" class="mp__sup">{v3 ? 'Según tus respuestas' : perfil.eti}</p>
+        {
+          v3 ? (
+            <ul class="perfil__lista" role="list">
+              {pistas.map((p) => (<li class="perfil__rasgo"><span class="perfil__tx"><small class="perfil__verbo">{p.verbo}</small><b>{p.pista}</b><span>«{p.respuesta}»</span></span></li>))}
+            </ul>
+          ) : (
+          <ul class="perfil__lista" role="list">
           {
             perfil.rasgos.map((r) => (
               <li class="perfil__rasgo">
@@ -95,6 +110,8 @@ const iconos = {
             ))
           }
         </ul>
+          )
+        }
       </section>
 
       {/* ¿Dónde vives? Uno solo para las tres fichas: cambia centros, notas y precios de «Cómo llegar» (en la v1 va solo dentro de «Cómo llegar») */}
@@ -109,7 +126,7 @@ const iconos = {
         )
       }
 
-      <p class="res__toca">Toca cada uno para ver de qué va y cómo llegar.</p>
+      <p class="res__toca">{v3 ? 'Toca cada camino para compararlos. Los puntos indican lo cerca que está de tus pistas.' : 'Toca cada uno para ver de qué va y cómo llegar.'}</p>
 
       <section class="mp" data-mapa data-sel="0" aria-label="Mapa de tus caminos">
         <div class="mp__tu"><span class="mp__punto" aria-hidden="true"></span><b>Tú</b></div>
@@ -126,6 +143,13 @@ const iconos = {
                 </span>
                 <small class="mp__tipo">{c.tipo}</small>
                 <b class="mp__nombre">{c.nombre}</b>
+                {v3 && (
+                  <span class="mp__pie">
+                    <span class="mp__pts" aria-hidden="true">{[0, 1, 2].map((k) => <i class={k < 3 - i ? 'on' : undefined} />)}</span>
+                    <span class="mp__meter">Conecta con {conecta[i]} de tus 10 respuestas</span>
+                    <span class="mp__visto">✓ Visto</span>
+                  </span>
+                )}
               </button>
             ))
           }
@@ -148,10 +172,11 @@ const iconos = {
           <section class="mp__panel" role="tabpanel" id={`panel-${c.id}`} aria-labelledby={`tab-${c.id}`} hidden={i !== 0} data-placeholder="true" tabindex="0">
             <header class="mp__cab">
               <p class="mp__sup">Camino {i + 1} · {c.tipo}</p>
+              {v3 && <span class="mp__ej">Contenido de ejemplo</span>}
               <p class="mp__def">{c.definicion}</p>
               <h2 class="mp__h2">{c.nombre}</h2>
               <ul class="mp__chips" role="list" aria-label="Se te da bien">
-                {c.chips.map((t) => <li>{t}</li>)}
+                {c.chips.map((t, n) => <li class={v3 && n < 2 ? 'mp__chip--on' : undefined}>{t}</li>)}
               </ul>
             </header>
 
@@ -203,7 +228,7 @@ const iconos = {
               }
               {
                 v1 ? (
-                  c.id === 'ciberseguridad' ? <ComoLlegarTarjetas id={c.id} vias={comoLlegar[c.id]} /> : <ComoLlegarTarjetas id={c.id} camino={comoLlegarV2[c.id]} />
+                  c.id === 'ciberseguridad' ? <ComoLlegarTarjetas id={c.id} vias={comoLlegar[c.id]} max={v3 ? 4 : undefined} /> : <ComoLlegarTarjetas id={c.id} camino={comoLlegarV2[c.id]} max={v3 ? 4 : undefined} />
                 ) : c.id === 'ciberseguridad' ? (
                   <>
                   <div class="cl">
@@ -318,6 +343,18 @@ const iconos = {
         )
       }
 
+      {
+        v3 && (
+          <section class="res__cierre" aria-label="Para terminar">
+            <p class="res__cierre-t">Ninguna prueba decide por ti. <mark>Solo amplía tu mapa.</mark></p>
+            <div class="res__cierre-b">
+              <a class="res__cierre-btn" href={CTA_PRINCIPAL.href}>Repetir el test</a>
+              <a class="res__cierre-link" href={BASE}>Volver a NextYou</a>
+            </div>
+          </section>
+        )
+      }
+
       {/* ===================== Acompañamiento premium ===================== */}
       {
         coachVariante === 'B' && (
@@ -372,6 +409,18 @@ const iconos = {
   </main>
   <VisorClips />
 </V5>
+
+<script>
+  // v3: el camino que dejas de mirar queda marcado como «Visto»
+  const destinosV3 = [...document.querySelectorAll<HTMLElement>('.res--v3 .mp__dest')];
+  destinosV3.forEach((d) => {
+    if (d.getAttribute('aria-selected') === 'true') d.dataset.fue = '1';
+    new MutationObserver(() => {
+      if (d.getAttribute('aria-selected') === 'true') d.dataset.fue = '1';
+      else if (d.dataset.fue) d.dataset.visto = '1';
+    }).observe(d, { attributes: true, attributeFilter: ['aria-selected'] });
+  });
+</script>
 
 <script>
   // Saludo con el nombre, si llega en la dirección (?nombre=...)

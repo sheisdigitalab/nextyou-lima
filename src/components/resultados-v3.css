@@ -1,0 +1,119 @@
+/* /resultados-v3/: el diseño de la pantalla de resultados del prototipo «Test NextYou v3», con los contenidos de /resultados/.
+   Se apoya en .res--claro (la negra en claro) y solo cambia lo que difiere del prototipo. Selectores con :root para ganar en cualquier orden de carga. */
+:root main.res.res--claro.res--v3 { --negro: #f7f6f1; --crema: #151515; --linea: #e4e2da; --gris: #55564f; --acento-texto: #6a6a64; --tinta: 21 21 21; --fondo: 247 246 241; background: #f7f6f1; color: #151515; }
+:root main.res.res--claro.res--v3 .res__caja { max-width: 75rem; gap: 2rem; }
+
+/* ===== Cabecera ===== */
+:root main.res.res--claro.res--v3 .res__saludo { color: #151515; letter-spacing: 0.14em; }
+:root main.res.res--claro.res--v3 .res__tres { padding: 0; background: none; color: inherit; }
+:root main.res.res--claro.res--v3 .res__lead { color: #55564f; }
+
+/* ===== «Así eres»: una tarjeta blanca con tres columnas separadas por una línea ===== */
+:root main.res.res--claro.res--v3 .perfil { margin-top: 0; padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.6vw, 30px); border: 1.5px solid #e4e2da; border-radius: 20px; background: #fff; gap: 0.5rem; }
+:root main.res.res--claro.res--v3 .mp__sup { color: #6a6a64; letter-spacing: 0.14em; }
+:root main.res.res--claro.res--v3 .perfil__ic { display: none; }
+:root main.res.res--claro.res--v3 .perfil__lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; overflow: visible; margin-inline: 0; padding-inline: 0; }
+:root main.res.res--claro.res--v3 .perfil__rasgo { display: block; flex: none; padding: 14px 0; border: 0; border-top: 1px solid #e4e2da; border-radius: 0; background: none; }
+:root main.res.res--claro.res--v3 .perfil__rasgo:first-child { border-top: 0; }
+:root main.res.res--claro.res--v3 .perfil__tx { gap: 0.4rem; }
+:root main.res.res--claro.res--v3 .perfil__tx b { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+:root main.res.res--claro.res--v3 .perfil__tx span { font-size: 0.90625rem; line-height: 1.45; color: #6a6a64; }
+@media (min-width: 48rem) {
+  :root main.res.res--claro.res--v3 .perfil__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root main.res.res--claro.res--v3 .perfil__rasgo { padding: 10px clamp(20px, 3vw, 40px) 10px 0; border-top: 0; }
+  :root main.res.res--claro.res--v3 .perfil__rasgo + .perfil__rasgo { padding-right: 0; padding-left: clamp(20px, 3vw, 40px); border-left: 1px solid #e4e2da; }
+}
+
+/* ===== Los tres caminos: tres tarjetas con número, foto o icono y una línea de «Conecta con…» ===== */
+:root main.res.res--claro.res--v3 .res__toca { margin: 0; text-align: left; font-size: 0.875rem; color: #6a6a64; }
+:root main.res.res--claro.res--v3 .mp { margin-top: -0.5rem; justify-items: stretch; }
+:root main.res.res--claro.res--v3 .mp__tu,
+:root main.res.res--claro.res--v3 .mp__ramas { display: none; }
+:root main.res.res--claro.res--v3 .mp__destinos { gap: clamp(10px, 1.4vw, 16px); padding: 4px 2px 8px; margin: 0 -2px; width: auto; }
+:root main.res.res--claro.res--v3 .mp__dest { display: grid; grid-template-columns: 40px minmax(0, 1fr) 56px; grid-template-rows: auto auto auto; column-gap: 12px; row-gap: 6px; align-items: center; justify-items: stretch; min-width: 0; padding: clamp(15px, 1.8vw, 20px) clamp(15px, 1.6vw, 18px); border: 2px solid #8f8e87; border-radius: 20px; background: #fff; box-shadow: none; text-align: left; transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+:root main.res.res--claro.res--v3 .mp__dest:nth-child(2) { border-color: #cfcec6; }
+:root main.res.res--claro.res--v3 .mp__dest:nth-child(3) { border-color: #b9b8b0; border-style: dashed; }
+:root main.res.res--claro.res--v3 .mp__dest:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 12px 24px rgb(20 20 20 / 0.07); }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] { border-style: solid; border-color: #151515; background: #f3fbd0; box-shadow: none; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true']:hover { background: #f3fbd0; }
+:root main.res.res--claro.res--v3 .mp__foto { display: contents; }
+:root main.res.res--claro.res--v3 .mp__n { position: static; grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; margin: 0; border: 0; background: #151515; color: #fff; font-size: 1.0625rem; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] .mp__n { background: #151515; color: #fff; }
+:root main.res.res--claro.res--v3 .mp__ico { grid-column: 3; grid-row: 1 / span 2; width: 56px; height: 56px; border: 0; background: #f0efe9; color: #171717; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] .mp__ico { background: #f0efe9; color: #171717; }
+:root main.res.res--claro.res--v3 .mp__ico svg { width: 44%; height: 44%; }
+:root main.res.res--claro.res--v3 .mp__tipo { grid-column: 2; grid-row: 1; align-self: end; font-size: 0.75rem; letter-spacing: 0.14em; color: #6a6a64; white-space: nowrap; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] .mp__tipo { color: #6a6a64; }
+:root main.res.res--claro.res--v3 .mp__nombre { grid-column: 2; grid-row: 2; align-self: start; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem); line-height: 1.1; text-decoration: none; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] .mp__nombre { color: #151515; text-decoration: none; }
+:root main.res.res--claro.res--v3 .mp__pie { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: 10px; margin-top: 8px; padding-top: 12px; border-top: 1px solid #e4e2da; }
+:root main.res.res--claro.res--v3 .mp__dest[aria-selected='true'] .mp__pie { border-top-color: rgb(21 21 21 / 0.14); }
+:root main.res.res--claro.res--v3 .mp__pts { flex: none; display: flex; gap: 4px; }
+:root main.res.res--claro.res--v3 .mp__pts i { width: 8px; height: 8px; border-radius: 50%; background: #dcdbd3; }
+:root main.res.res--claro.res--v3 .mp__pts i.on { background: #151515; }
+:root main.res.res--claro.res--v3 .mp__meter { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 650; line-height: 1.3; color: #55564f; }
+:root main.res.res--claro.res--v3 .mp__visto { display: none; flex: none; font-size: 0.75rem; font-weight: 700; color: #55564f; }
+:root main.res.res--claro.res--v3 .mp__dest[data-visto]:not([aria-selected='true']) .mp__visto { display: block; }
+@media (max-width: 47.99rem) {
+  /* Móvil: las tres tarjetas se deslizan y asoma la siguiente */
+  :root main.res.res--claro.res--v3 .mp__destinos { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen); scroll-padding-inline: var(--margen); }
+  :root main.res.res--claro.res--v3 .mp__destinos::-webkit-scrollbar { display: none; }
+  :root main.res.res--claro.res--v3 .mp__dest { scroll-snap-align: start; }
+}
+
+/* ===== Ficha del camino: tarjeta blanca grande ===== */
+:root main.res.res--claro.res--v3 .mp__panel { position: relative; padding: clamp(22px, 4vw, 48px); border: 1.5px solid #e4e2da; border-radius: 28px; background: #fff; gap: 2.75rem; }
+:root main.res.res--claro.res--v3 .mp__panel:focus-visible { outline-color: #151515; }
+:root main.res.res--claro.res--v3 .mp__ej { position: absolute; top: clamp(22px, 4vw, 48px); right: clamp(22px, 4vw, 48px); padding: 4px 10px; border: 1px dashed #cfcec6; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.3; color: #6a6a64; }
+:root main.res.res--claro.res--v3 .mp__cab { padding-right: 0; }
+:root main.res.res--claro.res--v3 .mp__def { color: #55564f; }
+:root main.res.res--claro.res--v3 .mp__chips li { min-height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border: 1.5px solid #cfcec6; background: transparent; font-size: 0.8125rem; font-weight: 700; }
+:root main.res.res--claro.res--v3 .mp__chips li.mp__chip--on { border-color: var(--acento); background: var(--acento); }
+:root main.res.res--claro.res--v3 .mp__dato::before { border: 1.5px solid #cfcec6; background-color: transparent; }
+:root main.res.res--claro.res--v3 .mp__datos dt { color: #55564f; letter-spacing: 0.14em; }
+:root main.res.res--claro.res--v3 .mp__datos dd,
+:root main.res.res--claro.res--v3 .mp__p { color: #2c2c29; }
+:root main.res.res--claro.res--v3 .mp__ref { color: #6a6a64; }
+:root main.res.res--claro.res--v3 .mp__h3 small { color: #6a6a64; }
+
+/* ===== Cómo llegar ===== */
+:root main.res.res--claro.res--v3 .clh .donde__b { min-height: 38px; border: 1px solid #cfcec6; background: transparent; font-size: 0.8125rem; font-weight: 700; }
+:root main.res.res--claro.res--v3 .clh .donde__b[aria-pressed='true'],
+:root main.res.res--claro.res--v3[data-ccaa='cat'] .clh .donde__b[data-ccaa='cat'],
+:root main.res.res--claro.res--v3[data-ccaa='mad'] .clh .donde__b[data-ccaa='mad'],
+:root main.res.res--claro.res--v3[data-ccaa='val'] .clh .donde__b[data-ccaa='val'],
+:root main.res.res--claro.res--v3[data-ccaa='and'] .clh .donde__b[data-ccaa='and'],
+:root main.res.res--claro.res--v3[data-ccaa='otra'] .clh .donde__b[data-ccaa='otra'],
+:root main.res.res--claro.res--v3[data-ccaa='int'] .clh .donde__b[data-ccaa='int'] { border-color: var(--acento); background: var(--acento); color: #151515; }
+/* Tarjetas como en la crema v2 (blancas, título con subrayado lima, «+» suelto, etiquetas beige), con un ribete fino porque la ficha también es blanca */
+:root main.res--claro.res--v3 .clc__card { border: 1.5px solid #dcd9d0; background: #fff; }
+:root main.res--claro.res--v3 .clc__card:hover { border-color: #151515; background: #fff; }
+
+/* ===== Acompañamiento y cierre ===== */
+:root main.res.res--claro.res--v3 .rc { border: 1.5px solid #e4e2da; border-radius: 28px; }
+.res__cierre { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); padding-top: 2rem; border-top: 1px solid #e4e2da; }
+.res__cierre-t { margin: 0; font-family: var(--titular); font-weight: 800; font-size: clamp(1.375rem, 1.1rem + 1.4vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; }
+.res__cierre-t mark { padding: 0; background: linear-gradient(var(--acento), var(--acento)) no-repeat left 92% / 100% 0.22em; color: inherit; }
+.res__cierre-b { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+.res__cierre-btn { display: inline-flex; align-items: center; min-height: 54px; padding: 0 1.75rem; border: 1.5px solid #cfcec6; border-radius: 999px; background: #fff; color: #151515; font-weight: 700; text-decoration: none; transition: border-color 0.2s; }
+.res__cierre-btn:hover { border-color: #151515; }
+.res__cierre-link { color: #151515; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+.res__cierre-btn:focus-visible, .res__cierre-link:focus-visible { outline: 3px solid #151515; outline-offset: 3px; }
+
+/* Móvil: «Contenido de ejemplo» va en su línea, para no pisar el rótulo del camino */
+@media (max-width: 47.99rem) {
+  :root main.res.res--claro.res--v3 .mp__ej { position: static; justify-self: start; margin-top: 0.25rem; }
+}
+
+/* «Cómo llegar»: dos tarjetas por fila y, si queda una suelta, del mismo ancho que las demás (como en el prototipo), no a todo el ancho */
+@media (min-width: 64rem) {
+  :root main.res--claro.res--v3 .clc__card { flex: 0 1 calc(50% - 0.5rem); }
+}
+
+/* «Según tus respuestas»: verbo pequeño, pista grande y la respuesta entre comillas */
+:root main.res.res--claro.res--v3 .perfil__verbo { font-size: 0.8125rem; font-weight: 700; line-height: 1.3; color: #6a6a64; }
+:root main.res.res--claro.res--v3 .perfil__tx { gap: 0.25rem; }
+:root main.res.res--claro.res--v3 .perfil__tx > span { margin-top: 0.15rem; }
+
+/* La entradilla, en una sola línea en ordenador (en móvil se parte porque no cabe) */
+:root main.res.res--claro.res--v3 .res__lead { max-width: none; }
