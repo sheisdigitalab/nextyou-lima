@@ -20,9 +20,10 @@ export const pieV4 = {
 // «No eres el único»
 export const unicoV4Home = {
   ...unicoLima,
-  etiqueta: 'No eres el único que se siente perdido',
-  titulo: 'Jóvenes como tú que están dudando sobre qué estudiar y a qué dedicarse',
-  resaltado: 'qué estudiar y a qué dedicarse',
+  // PENDIENTE CLIENTA: copy más directo (reunión de diciembre). Provisional
+  etiqueta: 'Jóvenes como tú',
+  titulo: 'Si no sabes qué estudiar, no eres el único',
+  resaltado: 'no eres el único',
   // Cara nueva para Jan solo aquí: la foto anterior sigue en / y en la v3
   personas: unicoLima.personas.map((p) =>
     p.nombre === 'Jan' ? { ...p, foto: janNuevo, alt: 'Jan sonriendo, con camiseta clara, junto a una pared blanca.' } : p,

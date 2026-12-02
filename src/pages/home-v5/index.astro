@@ -19,6 +19,9 @@ import { familiasPagina } from '../../data/familias';
 import { masDentro } from '../../data/mas-dentro';
 const modos = familiasPagina.modos;
 
+// «Los de dentro» (historias): por ahora visible. Pon false para ocultarla (y quitarla del menú y del pie) hasta tener contenido real
+const mostrarHistorias = true;
+
 const reels = await Promise.all(
   [...losDeDentro.personas, ...masDentro].map(async (p) => ({ ...p, camino: Array.isArray(p.camino) ? p.camino.map((c: string) => c.replace('Estudió Turismo', 'Empezó Turismo')) : p.camino, martes: typeof p.martes === 'string' ? p.martes.replace('el recorrido de un servicio', 'el camino de un servicio') : p.martes, grande: (await getImage({ src: p.foto, width: 900, format: 'webp' })).src }))
 );
@@ -96,7 +99,7 @@ const UNIVERSIDAD = '#universidad';
 const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>${palabra}</em>`);
 ---
 
-<V5 titulo={SITIO.titulo} descripcion={SITIO.descripcion} actual="bachillerato" soloBachillerato ruta="home-v5/" cta={{ texto: hablemosV4.menu, href: '#hablemos' }} lemaPie={pieV4} altSocial={hablemosV4.altSocial} sinAvisoTest>
+<V5 titulo={SITIO.titulo} descripcion={SITIO.descripcion} actual="bachillerato" soloBachillerato ruta="home-v5/" cta={{ texto: hablemosV4.menu, href: '#hablemos' }} lemaPie={pieV4} altSocial={hablemosV4.altSocial} sinAvisoTest sinHistorias={!mostrarHistorias}>
     <main id="contenido">
       <!-- ===================== Portada =====================
            Nada más entrar se entiende qué es: título (h1), una frase y el botón del test.
@@ -200,6 +203,9 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
                   </ul>
                   {(p as { nota?: string }).nota && <p class="cfa__p">{(p as { nota?: string }).nota}</p>}
                   {p.cierre && <p class="cfa__cierre">{p.cierre}</p>}
+                  {i === comoAppV7.pasos.length - 1 && (
+                    <a href={CTA_PRINCIPAL.href} class="boton boton--grande cfa__fin">{hero.boton} <span aria-hidden="true">→</span></a>
+                  )}
                 </div>
                 <div class="cfa__hueco" data-cfa-hueco={i}>
                   {i === 0 && (
@@ -311,7 +317,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
             <h3>{comoAppV7.coach.titulo}</h3>
             <p class="cfa__p">{comoAppV7.coach.texto}</p>
             <ul class="cfa__lista" role="list">{comoAppV7.coach.puntos.map((t) => <li>{t}</li>)}</ul>
-            <a class="cfa__boton cfa__boton--borde cfa__boton--coach" href={ENLACES.acompanamiento}><span class="cfa__t cfa__t--f">Ver servicios de acompañamiento</span> <span aria-hidden="true">→</span></a>
+            <a class="cfa__boton cfa__boton--coach" href={ENLACES.acompanamiento}><span class="cfa__t cfa__t--f">Ver servicios de acompañamiento</span> <span aria-hidden="true">→</span></a>
           </div>
           <div class="cfa__call" aria-hidden="true" data-placeholder="true">
             <Image src={fotoCoach} alt="" width={900} height={600} class="cfa__call-img" loading="lazy" />
@@ -326,6 +332,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
 
 
       <!-- ===================== Los de dentro ===================== -->
+      {mostrarHistorias && (
       <section id="los-de-dentro" class="seccion dentro" aria-labelledby="dentro-titulo">
         <div class="ancho">
           <header class="cabecera" data-aparece>
@@ -387,6 +394,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
           </div>
         </div>
       </section>
+      )}
 
       <!-- ===================== La uni no es el único camino (punto 5 de Sara) ===================== -->
       <section id="la-uni-no-es-lo-unico" class="seccion uni-no v7uni" aria-labelledby="uni-no-titulo" data-placeholder="true">
@@ -3594,4 +3602,14 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
   .visor__play { position: absolute; z-index: 2; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; padding-left: 0.2rem; border-radius: 50%; background: rgb(22 20 18 / 0.55); border: 1.5px solid rgb(246 241 232 / 0.85); color: var(--crema); backdrop-filter: blur(4px); }
   .visor__play[hidden], .visor__aviso[hidden] { display: none; }
   .visor__aviso { z-index: 2; bottom: 1.1rem; max-width: calc(100% - 2rem); overflow: hidden; text-overflow: ellipsis; background: rgb(22 20 18 / 0.6); border: 1px solid rgb(246 241 232 / 0.25); color: rgb(246 241 232 / 0.9); font-size: var(--t1); font-weight: 600; letter-spacing: 0.01em; backdrop-filter: blur(4px); }
+
+  /* v5 · reunión de diciembre: botón de acompañamiento en amarillo (el test sigue siendo el principal: va primero y más grande), CTA al final del paso a paso y cartelas de jóvenes colgadas de un mismo cordel */
+  :root:root .cfa__boton--coach { background: var(--acento); color: #161412; border: 0; }
+  :root:root .cfa__boton--coach .cfa__t { color: #161412; }
+  /* Con el botón en amarillo, los tics de acompañamiento pasan a blanco */
+  .cfa__coach .cfa__lista li::before { background-color: #ffffff; }
+  .cfa__fin { gap: 0.5rem; margin-top: 2rem; justify-self: start; }
+  .v7unico .unico__lista { background: linear-gradient(var(--acento), var(--acento)) 0 12px / 100% 2px no-repeat; background-attachment: local; }
+  @media (min-width: 40rem) { .v7unico .unico__lista { gap: 0.75rem; } }
+  @media (max-width: 39.99rem) { .v7unico .unico__lista { background-position: 0 20px; } }
 </style>

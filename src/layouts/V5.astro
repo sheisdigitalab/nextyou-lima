@@ -31,8 +31,10 @@ interface Props {
   altSocial?: string;
   // Los botones del test van siempre a su destino, sin abrir el aviso «El test llega muy pronto» (por defecto, el aviso se mantiene)
   sinAvisoTest?: boolean;
+  // Quita del menú y del pie los enlaces a «Los de dentro» (la sección está oculta hasta tener contenido)
+  sinHistorias?: boolean;
 }
-const { titulo, descripcion, actual, pagina, ruta = 'v5/', soloBachillerato = false, paletaFija, robots = 'noindex, nofollow', cta = { texto: 'Test gratis', href: CTA_PRINCIPAL.href }, lemaPie = { antes: 'Tu futuro no se adivina, ', explora: 'se explora', despues: '.' }, altSocial = 'NextYou. Tu futuro no se adivina, se explora.', sinAvisoTest = false } = Astro.props;
+const { titulo, descripcion, actual, pagina, ruta = 'v5/', soloBachillerato = false, paletaFija, robots = 'noindex, nofollow', cta = { texto: 'Test gratis', href: CTA_PRINCIPAL.href }, lemaPie = { antes: 'Tu futuro no se adivina, ', explora: 'se explora', despues: '.' }, altSocial = 'NextYou. Tu futuro no se adivina, se explora.', sinAvisoTest = false, sinHistorias = false } = Astro.props;
 
 // Tarjeta al compartir el enlace: foto de la portada recortada a 1200×630.
 const ogImagen = new URL(`${BASE}og.jpg`, Astro.site).href;
@@ -45,7 +47,7 @@ const FAMILIAS_V5 = `${INICIO}#familias`;
 const UNIVERSIDAD_V5 = `${INICIO}#universidad`;
 
 // Menú por perfiles (comentario #2 de Sara). La home es la de bachillerato.
-const menu = soloBachillerato
+const menuTodo = soloBachillerato
   ? [
       { texto: 'Qué es', href: `${INICIO}#que-es`, actual: false },
       { texto: 'Cómo funciona', href: `${INICIO}#como-funciona`, actual: false },
@@ -57,6 +59,7 @@ const menu = soloBachillerato
       { texto: 'Estoy en la universidad', href: UNIVERSIDAD_V5, actual: false },
       { texto: 'Soy madre o padre', href: FAMILIAS_V5, actual: false },
     ];
+const menu = sinHistorias ? menuTodo.filter((m) => !m.href.endsWith('#los-de-dentro')) : menuTodo;
 
 ---
 
@@ -191,7 +194,7 @@ const menu = soloBachillerato
             <ul role="list">
               <li><a href={`${INICIO}#que-es`}>Qué es NextYou</a></li>
               <li><a href={`${INICIO}#como-funciona`}>Cómo funciona</a></li>
-              <li><a href={`${INICIO}#los-de-dentro`}>Los de dentro</a></li>
+              {!sinHistorias && <li><a href={`${INICIO}#los-de-dentro`}>Los de dentro</a></li>}
               <li><a href={`${INICIO}#quien-hay-detras`}>Quién hay detrás</a></li>
               <li><a href={CTA_PRINCIPAL.href}>Haz el test gratis</a></li>
             </ul>

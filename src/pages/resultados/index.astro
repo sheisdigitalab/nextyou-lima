@@ -23,10 +23,12 @@ import { comoLlegar, COMUNIDADES, ESTADOS, TEXTOS, datosDe, dondeDe, type Centro
 
 // Bloque del coach: 'C' = banda discreta (la que se ve) · 'B' = «tus 3 caminos llevan al coach» (montada, oculta)
 // Tema de la página: 'negro' (la de siempre) o 'crema' (/resultados-crema/, mismo diseño sobre fondo crema)
-const tema: 'negro' | 'crema' = Astro.props.tema ?? 'negro';
+const tema: 'negro' | 'crema' | 'claro' = Astro.props.tema ?? 'negro';
 const coachVariante: 'C' | 'B' = 'C';
 // Versión 1 (la negra): «Cómo llegar» en tarjetas con panel lateral, comunidades solo ahí (más «Internacional») y menos lima
-const v1 = tema === 'negro';
+const v1 = tema !== 'crema';
+// 'claro' (/resultados-crema-v2/) es la v1 con las mismas clases más .res--claro, que solo cambia colores
+const clases = tema === 'claro' ? 'negro res--claro' : tema;
 const dondeV1 = [...COMUNIDADES, { id: 'int', nombre: 'Internacional' }];
 // Fila «Envíame mis caminos» / «Compartir»: solo diseño, sin funcionalidad ni datos (pon false para quitarla)
 const mostrarGuardar = false;
@@ -60,7 +62,7 @@ const iconos = {
   robots="noindex, follow"
   cta={{ texto: 'Repetir el test', href: CTA_PRINCIPAL.href }}
 >
-  <main id="contenido" class={`res res--${tema}`} data-ccaa="cat">
+  <main id="contenido" class={`res res--${clases}`} data-ccaa="cat">
     {/* Antes de pintar nada: la comunidad llega en la dirección (?ccaa=cat|mad|val|and|otra) o es la que se guardó la última vez; si no hay ninguna, Cataluña.
         PENDIENTE DESARROLLO: cuando el test guarde dónde vive la persona, leerlo aquí (mismo valor: cat, mad, val, and u otra). */}
     <script is:inline>

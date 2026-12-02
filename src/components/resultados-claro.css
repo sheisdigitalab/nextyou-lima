@@ -1,0 +1,70 @@
+/* /resultados-crema-v2/: la negra (.res--negro) en claro. Mismo contenido y funcionamiento; aquí solo cambian colores y cajas.
+   Reglas: crema a toda la página, un solo nivel de tarjetas blancas, texto oscuro y el lima solo como relleno o subrayado. */
+main.res.res--negro.res--claro { --tinta: 22 20 18; --fondo: 246 241 232; --crema: #161412; --negro: #f6f1e8; --linea: rgb(22 20 18 / 0.14); --gris: #4f4840; --acento-texto: #4f4840; --tarjeta: #ffffff; --cl-verde: #161412; }
+
+/* El panel lateral y los vídeos siguen con sus colores de siempre (el panel ya era claro; los vídeos llevan texto claro sobre oscuro) */
+main.res--claro dialog.cld,
+main.res--claro .clips .clip { --tinta: 246 241 232; --fondo: 22 20 18; --crema: #f6f1e8; --negro: #161412; --linea: rgb(246 241 232 / 0.1); --gris: #b8b0a3; --acento-texto: rgb(246 241 232 / 0.72); --tarjeta: #24201c; --cl-verde: #f6f1e8; }
+
+/* ===== «Así eres» ===== */
+main.res.res--claro .perfil__rasgo { color: var(--crema); }
+main.res.res--claro .perfil__ic,
+main.res.res--claro .mp__dato::before { border-color: var(--acento); background-color: var(--acento); color: #161412; }
+main.res.res--claro .mp__dato--que::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161412' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/%3E%3C/svg%3E"); }
+main.res.res--claro .mp__dato--trabajo::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161412' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8z'/%3E%3Ccircle cx='7.5' cy='8.5' r='1'/%3E%3C/svg%3E"); }
+main.res.res--claro .mp__dato--dia::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161412' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+main.res.res--claro .mp__dato--porque::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161412' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E"); }
+@media (min-width: 48rem) { main.res.res--claro .perfil { border-color: transparent; background: #fff; } }
+@media (max-width: 47.99rem) { main.res.res--claro .perfil__rasgo { border-color: transparent; background: #fff; } }
+
+/* ===== Los 3 caminos ===== */
+main.res.res--claro .mp__dest { border-color: var(--linea); background: #fff; }
+main.res.res--claro .mp__dest:hover { border-color: rgb(var(--tinta) / 0.45); background: #fff; }
+main.res.res--claro .mp__dest[aria-selected='true'] { border-color: #161412; background: #fff; box-shadow: inset 0 0 0 1px #161412; }
+main.res.res--claro .mp__dest[aria-selected='true'] .mp__ico { border-color: var(--acento); background: var(--acento); color: #161412; }
+main.res.res--claro .mp__dest[aria-selected='true'] .mp__tipo,
+main.res.res--claro .mp__dest[aria-selected='true'] .mp__nombre { color: #161412; }
+main.res.res--claro .mp__dest[aria-selected='true'] .mp__nombre { text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 0.28em; text-underline-offset: 0.12em; text-decoration-skip-ink: none; }
+main.res.res--claro .mp__n { background: #fff; }
+main.res.res--claro .mp__dest[aria-selected='true'] .mp__n { border-color: #161412; background: #161412; color: #f6f1e8; }
+main.res.res--claro .mp[data-sel='0'] .mp__rama[data-r='0'],
+main.res.res--claro .mp[data-sel='1'] .mp__rama[data-r='1'],
+main.res.res--claro .mp[data-sel='2'] .mp__rama[data-r='2'] { stroke: #161412; }
+
+/* ===== Ficha del camino: sin caja alrededor, para que dentro solo haya un nivel de tarjetas (y en móvil el texto gane ancho) ===== */
+main.res.res--claro .mp__panel { padding: 1.5rem 0 0; border: 0; border-top: 1px solid var(--linea); border-radius: 0; }
+@media (min-width: 64rem) { main.res.res--claro .mp__panel { padding: 2.5rem 0 0; } }
+main.res.res--claro .mp__panel:focus-visible,
+main.res.res--claro .mp__fb:focus-visible,
+main.res.res--claro .mp__sig:focus-visible { outline-color: #161412; }
+main.res.res--claro .mp__chips li { border-color: transparent; background: #fff; }
+main.res.res--claro .mp__p,
+main.res.res--claro .mp__datos dd { color: #2b2723; }
+@media (max-width: 47.99rem) { main.res.res--claro .mp__clips .clips { margin-right: calc(-1 * var(--margen)); padding-right: var(--margen); } }
+
+/* ===== Barra fija 1·2·3 ===== */
+main.res.res--claro .mp__fb[aria-pressed='true'] { border-color: #161412; background: #fff; }
+
+/* ===== Cómo llegar: tarjetas blancas; el lima, como subrayado del título ===== */
+main.res.res--claro .clh .donde__b { background: #fff; }
+main.res.res--claro .clh .donde__b[aria-pressed='true'],
+main.res.res--claro[data-ccaa='cat'] .clh .donde__b[data-ccaa='cat'],
+main.res.res--claro[data-ccaa='mad'] .clh .donde__b[data-ccaa='mad'],
+main.res.res--claro[data-ccaa='val'] .clh .donde__b[data-ccaa='val'],
+main.res.res--claro[data-ccaa='and'] .clh .donde__b[data-ccaa='and'],
+main.res.res--claro[data-ccaa='otra'] .clh .donde__b[data-ccaa='otra'],
+main.res.res--claro[data-ccaa='int'] .clh .donde__b[data-ccaa='int'] { border-color: var(--acento); background: var(--acento); color: #161412; }
+main.res--claro .clc__card { border-color: rgb(22 20 18 / 0.1); background: #fff; }
+main.res--claro .clc__card:hover { border-color: rgb(22 20 18 / 0.45); background: #fff; }
+main.res--claro .clc__tit { padding: 0 0.1em; background: linear-gradient(var(--acento), var(--acento)) no-repeat left 92% / 100% 0.38em; color: #161412; }
+main.res--claro .clc__tipos li { background: #f1ebe0; }
+main.res--claro .clc__mas { color: #161412; }
+main.res--claro .clc__card:hover .clc__mas { background: var(--acento); }
+main.res--claro .clc__mas:focus-visible { outline-color: #161412; }
+main.res--claro .clc__datos .clc__q:hover,
+main.res--claro .clc__datos .clc__q[aria-expanded='true'] { background: var(--acento); color: #161412; }
+main.res--claro .clc__datos .clc__q:focus-visible { outline-color: #161412; }
+main.res--claro .clc__datos .clc__exp { background: #161412; color: #f6f1e8; }
+
+/* ===== Acompañamiento ===== */
+main.res.res--claro .rc { border: 0; background: #fff; }
