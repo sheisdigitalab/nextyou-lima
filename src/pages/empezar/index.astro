@@ -6,7 +6,7 @@
 //  - Destino real de los datos (lista de envío / CRM): hoy NO se guardan ni se envían en ningún sitio.
 //  - Texto legal y de menores (hay personas de 16-17 años) y página de privacidad.
 //  - URL real del test: cuando exista, `DESTINO_TEST` lleva ahí al terminar el segundo paso.
-//  - Al acabar el test, la página de resultados es /resultados/?nombre=… (hoy se enlaza como ejemplo desde la pantalla final).
+//  - Al acabar el test, la página de resultados es /resultados-v3/?nombre=… (hoy se enlaza como ejemplo desde la pantalla final).
 import V5 from '../../layouts/V5.astro';
 import { BASE, ENLACES } from '../../config';
 
@@ -127,7 +127,7 @@ const DESTINO_TEST = '#'; // PENDIENTE: URL del test
         <h1 id="p3-titulo" class="paso__titulo" tabindex="-1" data-titulo-3>¡Gracias!</h1>
         <p class="paso__lead" data-mensaje></p>
         <a class="boton paso__seguir" href={INICIO}>Seguir explorando</a>
-        <a class="paso__ejemplo" href={`${BASE}resultados/`} data-ejemplo>Mientras tanto, mira cómo serán tus resultados</a>
+        <a class="paso__ejemplo" href={`${BASE}resultados-v3/`} data-ejemplo>Mientras tanto, mira cómo serán tus resultados</a>
       </section>
     </div>
   </main>
