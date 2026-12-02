@@ -19,6 +19,7 @@ import ComoLlegarV2 from '../../components/ComoLlegarV2.astro';
 import ComoLlegarTarjetas from '../../components/ComoLlegarTarjetas.astro';
 import '../../components/resultados-v1.css';
 import { comoLlegarV2 } from '../../data/como-llegar-v2';
+import { animacionV3, ciberV3 } from '../../data/como-llegar-v3';
 import { comoLlegar, COMUNIDADES, ESTADOS, TEXTOS, datosDe, dondeDe, type Centro, type Dato } from '../../data/como-llegar';
 
 // Bloque del coach: 'C' = banda discreta (la que se ve) · 'B' = «tus 3 caminos llevan al coach» (montada, oculta)
@@ -228,7 +229,7 @@ const iconos = {
               }
               {
                 v1 ? (
-                  c.id === 'ciberseguridad' ? <ComoLlegarTarjetas id={c.id} vias={comoLlegar[c.id]} max={v3 ? 4 : undefined} /> : <ComoLlegarTarjetas id={c.id} camino={comoLlegarV2[c.id]} max={v3 ? 4 : undefined} />
+                  c.id === 'ciberseguridad' ? <ComoLlegarTarjetas id={c.id} vias={v3 ? ciberV3 : comoLlegar[c.id]} max={v3 ? 4 : undefined} /> : <ComoLlegarTarjetas id={c.id} camino={v3 && c.id === 'animacion' ? animacionV3 : comoLlegarV2[c.id]} max={v3 ? 4 : undefined} />
                 ) : c.id === 'ciberseguridad' ? (
                   <>
                   <div class="cl">
