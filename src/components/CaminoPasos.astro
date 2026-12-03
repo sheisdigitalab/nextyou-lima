@@ -13,13 +13,13 @@ const { rutas, donde, resultado } = Astro.props;
 <div class="ancho pasos" data-aparece>
   <div class="pasos__tu"><span>Tú</span></div>
 
-  <div class="pasos__linea pasos__linea--abre" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50 C 50 50, 50 14.44, 100 14.44" /><path d="M0 50 L 100 50" /><path d="M0 50 C 50 50, 50 85.56, 100 85.56" /></svg></div>
+  <div class="pasos__linea pasos__linea--abre" aria-hidden="true"><svg><path data-trazo="abre" /></svg></div>
 
   <ol class="pasos__estudios" role="list" aria-label="Caminos de estudios">
     {rutas.map((r) => <li><b>{r.t}</b><small>{r.d}</small></li>)}
   </ol>
 
-  <div class="pasos__linea pasos__linea--cierra" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 14.44 C 50 14.44, 50 50, 100 50" /><path d="M0 50 L 100 50" /><path d="M0 85.56 C 50 85.56, 50 50, 100 50" /></svg></div>
+  <div class="pasos__linea pasos__linea--cierra" aria-hidden="true"><svg><path data-trazo="cierra" /></svg></div>
 
   <div class="pasos__donde">
     <div class="pasos__planeta" role="img" aria-label="Globo del mundo con rutas desde España a ciudades de todos los continentes">
@@ -28,7 +28,7 @@ const { rutas, donde, resultado } = Astro.props;
     <p class="pasos__pie"><span>{donde.texto}</span></p>
   </div>
 
-  <div class="pasos__linea pasos__linea--meta" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50 L 100 50" /></svg></div>
+  <div class="pasos__linea pasos__linea--meta" aria-hidden="true"><svg><path data-trazo="meta" /></svg></div>
 
   <div class="pasos__meta">
     <span class="pasos__icono" aria-hidden="true"><span class="cubo3d"><span class="cubo3d__c"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></span></span></span>
@@ -37,6 +37,28 @@ const { rutas, donde, resultado } = Astro.props;
 </div>
 
 <script>
+  // Uniones en ordenador, dibujadas en píxeles reales: un tronco sale de «Tú», se abre en curvas hacia cada caja y se
+  // vuelve a juntar al llegar al globo. Cada lado es un único trazo: las partes comunes no se suman ni engordan.
+  document.querySelectorAll<HTMLElement>('.pasos').forEach((pasos) => {
+    const caminos = pasos.querySelector<HTMLElement>('.pasos__estudios')!;
+    const trazar = () => {
+      const centros = [...caminos.children].map((li) => { const el = li as HTMLElement; return Math.floor(el.offsetTop - (el.offsetParent === caminos ? 0 : caminos.offsetTop) + el.offsetHeight / 2) + 0.5; });
+      const medio = centros[1];
+      pasos.querySelectorAll<SVGPathElement>('[data-trazo]').forEach((trazo) => {
+        const caja = trazo.closest<HTMLElement>('.pasos__linea')!, w = caja.offsetWidth, lado = trazo.dataset.trazo;
+        if (lado === 'meta') { trazo.setAttribute('d', `M0 ${medio}H${w}`); return; }
+        const abre = lado === 'abre';
+        // Tronco: desde el centro de «Tú» o del globo hasta donde empiezan las curvas
+        const tronco = abre ? 76 : 88, largo = w - tronco;
+        const x = (v: number) => (abre ? v : w - v).toFixed(1);
+        const curva = (y: number) => `M${x(tronco)} ${medio}C${x(tronco + largo * 0.5)} ${medio} ${x(tronco + largo * 0.5)} ${y} ${x(w)} ${y}`;
+        trazo.setAttribute('d', `M${x(0)} ${medio}H${x(w)}${curva(centros[0])}${curva(centros[2])}`);
+      });
+    };
+    new ResizeObserver(trazar).observe(pasos);
+    new ResizeObserver(trazar).observe(caminos);
+  });
+
   // Globo de puntos: gira despacio y va enseñando las rutas desde Madrid. La librería y los puntos solo se descargan al acercarse
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const MADRID: [number, number] = [-3.7, 40.42];
@@ -147,16 +169,16 @@ const { rutas, donde, resultado } = Astro.props;
 </script>
 
 <style>
-  .pasos { --linea: rgb(246 241 232 / 0.55); --crema-p: #f6f1e8; display: flex; flex-direction: column; align-items: center; margin-top: 3.5rem; }
+  .pasos { --linea: #85817c; --crema-p: #f6f1e8; display: flex; flex-direction: column; align-items: center; margin-top: 3.5rem; }
   .pasos p, .pasos ol { margin: 0; }
 
   .pasos__tu span { display: grid; place-items: center; min-width: 6rem; height: 3.4rem; border-radius: 999px; background: var(--crema-p); color: #161412; font-family: var(--titular); font-weight: 800; font-size: 1.25rem; }
 
 
   /* Móvil: todo en columna, unido por un trazo vertical */
-  .pasos__linea { width: 2px; height: 2.25rem; background: var(--linea); margin-block: 0.75rem; }
-  .pasos__linea svg { display: none; }
+  .pasos__linea { width: 1px; height: 2.25rem; background: var(--linea); margin-block: 0.75rem; }
   .pasos__linea--meta { background: linear-gradient(var(--linea), #c8f53b); }
+  .pasos__linea svg { display: none; }
 
   .pasos__estudios { list-style: none; padding: 0; display: grid; gap: 0.75rem; width: min(100%, 17.5rem); margin: 0 !important; }
   .pasos__estudios li { display: grid; justify-items: center; align-content: center; gap: 0.15rem; padding: 0.75rem 1rem; border: 1px solid rgb(246 241 232 / 0.4); border-radius: 999px; text-align: center; background: #161412; }
@@ -175,30 +197,27 @@ const { rutas, donde, resultado } = Astro.props;
 
   /* Ordenador: en horizontal, con las curvas que se abren y se cierran */
   @media (min-width: 1000px) {
-    .pasos { display: grid; grid-template-columns: 9.5rem minmax(1.25rem, 7.5rem) 16.5rem minmax(1.25rem, 7.5rem) 11rem minmax(0.5rem, 3.5rem) 9.5rem; grid-template-rows: 16.45rem; justify-content: center; justify-items: stretch; margin-top: 3.5rem; }
+    .pasos { display: grid; grid-template-columns: 9.5rem minmax(1.25rem, 7.5rem) 16.5rem minmax(1.25rem, 7.5rem) 11rem minmax(0.5rem, 3.5rem) 9.5rem; grid-template-rows: 16.5rem; justify-content: center; justify-items: stretch; margin-top: 3.5rem; }
     /* Las dos columnas de los extremos miden lo mismo: así el gráfico queda centrado bajo el título */
     .pasos > * { grid-row: 1; }
     .pasos__tu { grid-column: 1; position: relative; display: grid; place-items: center; }
-    .pasos__tu::before { content: ''; position: absolute; left: 50%; right: 0; top: 50%; translate: 0 -50%; height: 1.25px; background: var(--linea); }
-    .pasos__tu span { position: relative; width: 6rem; height: 6rem; min-width: 0; border-radius: 50%; font-size: 1.5rem; }
+    .pasos__tu span { position: relative; z-index: 1; width: 6rem; height: 6rem; min-width: 0; border-radius: 50%; font-size: 1.5rem; }
     .pasos__linea { position: relative; width: auto; height: auto; margin: 0; background: none; align-self: stretch; clip-path: inset(0 100% 0 0); transition: clip-path 900ms cubic-bezier(0.5, 0, 0.2, 1); }
     .pasos__linea svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .pasos__linea path { fill: none; stroke: var(--linea); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-    .pasos__linea--abre { grid-column: 2; }
-    .pasos__linea--cierra { grid-column: 4; transition-delay: 600ms; }
-    .pasos__linea--meta { grid-column: 6; transition-delay: 1200ms; }
-    .pasos__linea--meta path { stroke: #c8f53b; stroke-width: 1.75; }
+    .pasos__linea path { fill: none; stroke: var(--linea); stroke-width: 1; }
+    /* Cada lado empieza o termina en el centro de «Tú», del globo o del resultado */
+    .pasos__linea--abre { grid-column: 1 / 3; margin-left: 4.75rem; }
+    .pasos__linea--cierra { grid-column: 4 / 6; margin-right: 5.5rem; transition-delay: 600ms; }
+    .pasos__linea--meta { grid-column: 5 / 8; margin-inline: 5.5rem 4.75rem; transition-delay: 1200ms; }
+    .pasos__linea--meta path { stroke: #c8f53b; }
     .pasos.visible .pasos__linea { clip-path: inset(-4px); }
-    .pasos__estudios { grid-column: 3; width: auto; grid-auto-rows: 4.75rem; gap: 1.1rem; margin: 0 !important; }
+    .pasos__estudios { grid-column: 3; width: auto; grid-auto-rows: 4.75rem; gap: 1.125rem; margin: 0 !important; }
     .pasos__estudios li { padding: 0.5rem 0.75rem; }
     .pasos__estudios b { font-size: 1.0625rem; }
     .pasos__donde { grid-column: 5; position: relative; display: grid; place-items: center; margin: 0; }
-    /* El trazo atraviesa la columna del globo */
-    .pasos__donde::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; height: 1.25px; background: linear-gradient(90deg, var(--linea), #c8f53b); }
     .pasos__pie { position: absolute; top: calc(50% + 5.5rem); left: 0; right: 0; }
     .pasos__meta { grid-column: 7; position: relative; display: grid; place-items: center; margin: 0; }
-    .pasos__meta::before { content: ''; position: absolute; left: 0; width: 50%; top: 50%; translate: 0 -50%; height: 1.75px; background: #c8f53b; }
-    .pasos__icono { position: relative; width: 6rem; height: 6rem; }
+    .pasos__icono { position: relative; z-index: 1; width: 6rem; height: 6rem; }
     .pasos__meta b { position: absolute; top: calc(50% + 4rem); left: 0; right: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .pasos__linea { transition: none; clip-path: none; } }
