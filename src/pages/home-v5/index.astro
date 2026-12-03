@@ -15,6 +15,7 @@ import { queV5 as q, bifurcacion, historiasUni, testDemo } from '../../data/v4';
 import { queEsLima } from '../../data/lima-v3';
 import { heroV4, pieV4, unicoV4Home as noEresElUnico, comoAppV4 as comoAppV7, historiasV4, uniV4 as uniNoUnicoLima, saraV4 as sara, hablemosV4, uniPasosV5 } from '../../data/home-v5';
 import CaminoPasos from '../../components/CaminoPasos.astro';
+import CaminoChicos from '../../components/CaminoChicos.astro';
 import { universidad as uni } from '../../data/universidad';
 import { familiasPagina } from '../../data/familias';
 import { masDentro } from '../../data/mas-dentro';
@@ -143,20 +144,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
             <h2 id="unico-titulo" class="titular titular--unico" set:html={cursiva(noEresElUnico.titulo, noEresElUnico.resaltado)} />
             <p class="cabecera__sub">{noEresElUnico.preguntas}</p>
           </header>
-          <ul data-aparece class="unico__lista" role="list" aria-label="Testimonios" tabindex="0">
-            {
-              noEresElUnico.personas.map((p0) => ({ ...p0, ...(unicoV7Cambios[p0.nombre] ?? {}), universidad: false })).map((p) => (
-                <li class:list={['tarjeta', { 'tarjeta--uni': p.universidad }]} data-placeholder="true">
-                  <Fragment set:html="<!-- PLACEHOLDER: sustituir por persona real -->" />
-                  <Image src={p.foto} alt={p.alt} width={480} height={420} quality={70} class="tarjeta__foto" />
-                  <div class="tarjeta__texto">
-                    <p class="tarjeta__cita">«{p.cita}»</p>
-                    <p class="tarjeta__firma">— {p.nombre}, {p.edad}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ul>
+          <CaminoChicos personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
         </div>
       </section>
 
@@ -3602,4 +3590,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
   @media (max-width: 39.99rem) { .v7unico .unico__lista { background-position: 0 20px; } }
   /* «La uni no es el único camino»: mismo aire arriba y abajo del bloque en ordenador */
   @media (min-width: 1000px) { #la-uni-no-es-lo-unico { padding-block: 5.5rem !important; } }
+  /* «No eres el único» en móvil: la parte subrayada empieza en su propia línea */
+  @media (max-width: 799.98px) { .v7unico .titular--unico em { display: block; width: fit-content; }
+    .v7unico .cabecera .antetitulo { justify-self: start !important; justify-content: flex-start !important; text-align: left !important; margin-inline: 0 !important; } }
 </style>

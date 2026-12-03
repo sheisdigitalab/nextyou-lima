@@ -1,0 +1,159 @@
+---
+// «No eres el único» (solo /home-v5/): las fotos de los chicos unidas por un camino que se recorre con el scroll.
+// La línea empieza en blanco, se va poniendo lima, enciende el aro de cada foto y termina en «Tú».
+// PLACEHOLDER: nombres, frases y fotos de muestra; sustituir por personas reales.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { CTA_PRINCIPAL } from '../config';
+interface Props {
+  personas: { nombre: string; edad: number; cita: string; alt: string; foto: ImageMetadata }[];
+}
+const { personas } = Astro.props;
+const ENCUADRE: Record<string, string> = { Nil: '50% 38%', Alba: '50% 22%', Jan: '50% 30%', 'Sofía': '50% 25%' };
+---
+
+<div class="cch" data-placeholder="true">
+  <svg class="cch__camino" aria-hidden="true"><path data-base /><path data-lima /><circle r="5" /></svg>
+  <ul class="cch__lista" role="list" aria-label="Testimonios">
+    {personas.map((p) => (
+      <li class="cch__persona">
+        <div class="cch__foto"><Image src={p.foto} alt={p.alt} width={480} quality={70} style={`object-position:${ENCUADRE[p.nombre] ?? '50% 30%'}`} /></div>
+        <div class="cch__texto">
+          <p class="cch__cita">«{p.cita}»</p>
+          <p class="cch__firma">{p.nombre}, {p.edad}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <a class="cch__fin" href={CTA_PRINCIPAL.href} aria-label="Tu turno: haz el test gratis">
+    <span class="cch__tu">Tú</span>
+    <span class="cch__turno">Tu turno <span aria-hidden="true">→</span></span>
+  </a>
+</div>
+
+<script>
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const vertical = matchMedia('(max-width: 799.98px)');
+  const entre = (v: number) => Math.min(1, Math.max(0, v));
+
+  document.querySelectorAll<HTMLElement>('.cch').forEach((escena) => {
+    const svg = escena.querySelector('svg')!;
+    const [base, lima] = svg.querySelectorAll('path');
+    const punto = svg.querySelector('circle')!;
+    const fotos = [...escena.querySelectorAll<HTMLElement>('.cch__foto')];
+    const fin_ = escena.querySelector<HTMLElement>('.cch__fin')!;
+    escena.classList.add('cch--vivo'); // sin JavaScript todo se ve encendido
+    const tu = escena.querySelector<HTMLElement>('.cch__tu')!;
+    let largo = 0, hitos: number[] = [], actual = -1, cuadro = 0, visible = false;
+
+    // Posición dentro de la escena sin contar animaciones de entrada
+    const medida = (el: HTMLElement) => {
+      let x = 0, y = 0, e: HTMLElement | null = el;
+      while (e && e !== escena) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent as HTMLElement | null; }
+      return { cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2, r: el.offsetWidth / 2 };
+    };
+
+    const montar = () => {
+      const f = fotos.map(medida), t = medida(tu);
+      const pts: [number, number][] = f.map((a) => [a.cx, a.cy]);
+      pts.push([t.cx, t.cy]);
+      let d = `M${pts[0]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = pts[i - 1], [c, e] = pts[i];
+        const mx = (a + c) / 2, my = (b + e) / 2;
+        d += vertical.matches ? `C${a},${my} ${c},${my} ${c},${e}` : `C${mx},${b} ${mx},${e} ${c},${e}`;
+      }
+      base.setAttribute('d', d); lima.setAttribute('d', d);
+      largo = lima.getTotalLength();
+      lima.style.strokeDasharray = `${largo}`;
+      // Cada aro se enciende cuando el camino toca el borde de su foto
+      hitos = f.map((a) => {
+        for (let l = 0; l <= largo; l += 4) { const q = lima.getPointAtLength(l); if (Math.hypot(q.x - a.cx, q.y - a.cy) <= a.r + 10) return l; }
+        return largo;
+      });
+      actual = -1;
+      pedir();
+    };
+
+    // Cuánto camino toca según el scroll
+    const meta = () => {
+      if (quieto.matches) return largo;
+      const caja = escena.getBoundingClientRect(), alto = innerHeight;
+      if (vertical.matches) {
+        // En móvil la luz va a la altura de lectura (dos tercios de la pantalla)
+        const y = alto * 0.64 - caja.top;
+        if (y >= medida(tu).cy) return largo;
+        let a = 0, b = largo;
+        for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (lima.getPointAtLength(m).y < y) a = m; else b = m; }
+        return a;
+      }
+      // El recorrido se reparte mientras las fotos cruzan la pantalla, así se ve avanzar al bajar y retroceder al subir
+      return largo * entre((alto * 0.78 - caja.top) / (alto * 0.66));
+    };
+
+    const pintar = () => {
+      cuadro = 0;
+      const fin = meta();
+      actual = actual < 0 || quieto.matches ? fin : actual + (fin - actual) * 0.14; // sigue al scroll con suavidad
+      if (Math.abs(fin - actual) < 0.5) actual = fin;
+      const q = lima.getPointAtLength(actual);
+      lima.style.strokeDashoffset = `${largo - actual}`;
+      lima.style.opacity = actual > 0 ? '1' : '0';
+      punto.setAttribute('cx', `${q.x}`); punto.setAttribute('cy', `${q.y}`);
+      punto.style.opacity = actual > 0 && actual < largo ? '1' : '0';
+      fotos.forEach((el, i) => el.parentElement!.classList.toggle('on', actual > 1 && actual >= hitos[i]));
+      fin_.classList.toggle('on', actual >= largo - 1);
+      if (actual !== fin) pedir();
+    };
+    const pedir = () => { if (!cuadro) cuadro = requestAnimationFrame(pintar); };
+
+    new ResizeObserver(montar).observe(escena);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; pedir(); }, { rootMargin: '100px' }).observe(escena);
+    addEventListener('scroll', () => { if (visible) pedir(); }, { passive: true });
+    quieto.addEventListener('change', pedir);
+  });
+</script>
+
+<style>
+  .cch { position: relative; display: grid; grid-template-columns: 1fr 6.5rem; column-gap: clamp(0.75rem, 2vw, 1.75rem); align-items: start; padding-block: 0.5rem; }
+  .cch__camino { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .cch__camino path { fill: none; }
+  .cch__camino path[data-base] { stroke: rgb(246 241 232 / 0.55); stroke-width: 1; }
+  .cch__camino path[data-lima] { stroke: var(--acento); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+  .cch__camino circle { fill: var(--acento); opacity: 0; filter: drop-shadow(0 0 7px var(--acento)); }
+
+  .cch__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.75rem); align-items: start; }
+  .cch__persona { display: grid; justify-items: center; gap: 1.5rem; text-align: center; }
+  .cch__persona:nth-child(even) { margin-top: 7rem; } /* margen y no «translate»: el camino se mide sobre la posición real */
+  .cch__foto { position: relative; z-index: 1; width: min(100% - 1rem, 13.125rem); aspect-ratio: 1; border-radius: 50%; background: #222; box-shadow: 0 0 0 7px var(--negro), 0 0 0 8px rgb(246 241 232 / 0.45); transition: box-shadow 500ms ease, scale 500ms cubic-bezier(.2,.7,.2,1); }
+  .cch__persona.on .cch__foto { box-shadow: 0 0 0 7px var(--negro), 0 0 0 9px var(--acento), 0 0 38px -6px color-mix(in srgb, var(--acento) 45%, transparent); scale: 1.04; }
+  .cch__foto :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; transition: filter 600ms ease; }
+  /* Hasta que llega la luz, cada persona espera en gris: al encenderse cobra color y su frase gana fuerza */
+  .cch--vivo .cch__persona:not(.on) .cch__foto :global(img) { filter: grayscale(1) brightness(0.72); }
+  .cch--vivo .cch__persona:not(.on) .cch__texto { opacity: 0.55; }
+  .cch__texto { position: relative; z-index: 1; display: grid; gap: 0.5rem; max-width: 15rem; transition: opacity 500ms ease; }
+  .cch__texto p { margin: 0; }
+  .cch__cita { font-family: var(--titular); font-weight: 700; font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; color: var(--crema); text-wrap: balance; }
+  .cch__firma { font-size: 0.875rem; font-weight: 600; color: var(--acento); }
+  /* Final del camino: «Tú» es la puerta al test */
+  .cch__fin { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.75rem; margin-top: 4.55rem; text-decoration: none; color: var(--crema); }
+  .cch__tu { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--crema); color: #161412; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; transition: background-color 400ms ease, scale 400ms cubic-bezier(.2,.7,.2,1), box-shadow 400ms ease; }
+  .cch__turno { font-size: 0.9375rem; font-weight: 700; white-space: nowrap; transition: color 300ms ease; }
+  .cch__fin.on .cch__tu { background: var(--acento); color: var(--acento-txt, #161412); scale: 1.08; box-shadow: 0 0 44px -4px color-mix(in srgb, var(--acento) 60%, transparent); }
+  .cch__fin.on .cch__turno { color: var(--acento); }
+  .cch__fin:hover .cch__tu { scale: 1.14; }
+  .cch__fin:focus-visible { outline: 3px solid var(--acento); outline-offset: 6px; border-radius: 12px; }
+
+  /* Móvil: en zigzag, de arriba abajo */
+  @media (max-width: 799.98px) {
+    .cch { grid-template-columns: 1fr; justify-items: center; }
+    .cch__lista { grid-template-columns: 1fr; gap: 2.25rem; width: 100%; padding-bottom: 3.5rem; }
+    .cch__persona { grid-template-columns: 8rem minmax(0, 1fr); align-items: center; justify-items: start; gap: 1.5rem; text-align: left; padding-inline: 0.5rem; }
+    .cch__persona:nth-child(even) { margin-top: 0; grid-template-columns: minmax(0, 1fr) 8rem; justify-items: end; text-align: right; }
+    .cch__persona:nth-child(even) .cch__foto { order: 2; }
+    .cch__foto { width: 8rem; }
+    .cch__cita { font-size: 1rem; }
+    .cch__fin { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cch__foto, .cch__foto :global(img), .cch__texto, .cch__tu { transition: none; } }
+</style>
