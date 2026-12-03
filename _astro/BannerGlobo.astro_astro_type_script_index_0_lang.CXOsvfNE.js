@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/banner-globo.OFDCuTX4.js","_astro/d3-geo.DHnVwooj.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper.CkCa5FWf.js";var t=document.getElementById(`globo`);if(t){let n=new IntersectionObserver(t=>{t.some(e=>e.isIntersecting)&&(n.disconnect(),e(()=>import(`./banner-globo.OFDCuTX4.js`),__vite__mapDeps([0,1])))},{rootMargin:`300px`});n.observe(t)}

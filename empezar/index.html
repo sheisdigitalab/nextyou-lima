@@ -47,6 +47,13 @@ const FIJA = null;
         // PENDIENTE: enviar `datos` (nombre, correo, edad, correo del tutor, privacidad y novedades) al destino real:
         // hoy no se guardan en ningún sitio.
         if (DESTINO_TEST !== '#') { location.href = DESTINO_TEST; return; }
+        // Mientras no haya test, al terminar se va directo a la última versión de resultados.
+        // Si es menor de 14 y deja correo, se queda en la pantalla final: ahí se explica el permiso del tutor.
+        if (!(datos.correo && datos.edad === 'no')) {
+          var destino = $('[data-ejemplo]').getAttribute('href').split('?')[0];
+          location.href = destino + (datos.nombre ? '?nombre=' + encodeURIComponent(datos.nombre) : '');
+          return;
+        }
         // Mientras no haya test ni destino de datos, se dice tal cual
         $('[data-titulo-3]').textContent = datos.nombre ? '¡Gracias, ' + datos.nombre + '!' : '¡Gracias!';
         $('[data-mensaje]').textContent = !datos.correo
