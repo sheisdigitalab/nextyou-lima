@@ -20,14 +20,13 @@ const ENCUADRE: Record<string, string> = { Nil: '50% 38%', Alba: '50% 22%', Jan:
         <div class="cch__foto"><Image src={p.foto} alt={p.alt} width={480} quality={70} style={`object-position:${ENCUADRE[p.nombre] ?? '50% 30%'}`} /></div>
         <div class="cch__texto">
           <p class="cch__cita">«{p.cita}»</p>
-          <p class="cch__firma">{p.nombre}, {p.edad}</p>
+          <p class="cch__firma">— {p.nombre}, {p.edad}</p>
         </div>
       </li>
     ))}
   </ul>
-  <a class="cch__fin" href={CTA_PRINCIPAL.href} aria-label="Tu turno: haz el test gratis">
+  <a class="cch__fin" href={CTA_PRINCIPAL.href} aria-label="Haz el test gratis">
     <span class="cch__tu">Tú</span>
-    <span class="cch__turno">Tu turno <span aria-hidden="true">→</span></span>
   </a>
 </div>
 
@@ -138,9 +137,7 @@ const ENCUADRE: Record<string, string> = { Nil: '50% 38%', Alba: '50% 22%', Jan:
   /* Final del camino: «Tú» es la puerta al test */
   .cch__fin { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.75rem; margin-top: 4.55rem; text-decoration: none; color: var(--crema); }
   .cch__tu { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: var(--crema); color: #161412; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; transition: background-color 400ms ease, scale 400ms cubic-bezier(.2,.7,.2,1), box-shadow 400ms ease; }
-  .cch__turno { font-size: 0.9375rem; font-weight: 700; white-space: nowrap; transition: color 300ms ease; }
   .cch__fin.on .cch__tu { background: var(--acento); color: var(--acento-txt, #161412); scale: 1.08; box-shadow: 0 0 44px -4px color-mix(in srgb, var(--acento) 60%, transparent); }
-  .cch__fin.on .cch__turno { color: var(--acento); }
   .cch__fin:hover .cch__tu { scale: 1.14; }
   .cch__fin:focus-visible { outline: 3px solid var(--acento); outline-offset: 6px; border-radius: 12px; }
 

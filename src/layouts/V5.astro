@@ -549,5 +549,24 @@ const menu = sinHistorias ? menuTodo.filter((m) => !m.href.endsWith('#los-de-den
         .paletas button { min-height: 44px; }
       }
     </style>
+  <!-- Recorrido de la Home 5: quien viene de ella vuelve a ella desde el test, los resultados y el resto de páginas.
+     Entrar en otra versión de la home lo desactiva; sin pasar por la 5, nada cambia. -->
+<script is:inline define:vars={{ base: BASE }}>
+  (function () {
+    var pagina = location.pathname.slice(base.length), clave = 'nxHome';
+    try {
+      if (pagina.indexOf('home-v5/') === 0) { sessionStorage.setItem(clave, 'home-v5/'); return; }
+      if (pagina === '' || /^(home-v\d|v\d)\//.test(pagina)) { sessionStorage.removeItem(clave); return; }
+      var home = sessionStorage.getItem(clave);
+      if (!home) return;
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h.indexOf(base) !== 0) return;
+        var resto = h.slice(base.length).replace(/^home-v3\//, '');
+        if (resto === '' || resto.charAt(0) === '#') a.setAttribute('href', base + home + resto);
+      });
+    } catch (e) {}
+  })();
+</script>
   </body>
 </html>
