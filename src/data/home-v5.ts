@@ -52,11 +52,17 @@ export const historiasV4 = {
 // «La uni no es el único camino»: texto de la FP más corto
 export const uniV4 = {
   ...uniNoUnicoLima,
-  rutas: uniNoUnicoLima.rutas.map((r) => (r.t === 'FP' ? { ...r, x: 'Grado medio + superior de Animación 3D' } : r)),
+  rutas: uniNoUnicoLima.rutas.map((r) => (r.t === 'FP' ? { ...r, t: 'Formación Profesional (FP)', x: 'Grado medio + superior de Animación 3D' } : r.t === 'Curso, trabajo y especialización' ? { ...r, t: 'Cursos y especialización' } : r)),
 };
 
 // «La uni no es el único camino»: botón bajo el globo, cerrando la sección
 export const uniBotonV4 = { texto: 'Descubre otros caminos además de la uni' };
+
+// «La uni no es el único camino» en tres pasos: estudios → dónde (en cualquier parte del mundo) → resultado. PENDIENTE CLIENTA: textos
+export const uniPasosV5 = {
+  donde: { texto: 'En cualquier parte del mundo' },
+  resultado: 'Animación 3D',
+};
 
 // Sara
 export const saraV4 = {

@@ -13,7 +13,8 @@ import { hero, losDeDentro, familias, uniNoUnico, queEsV5 } from '../../data/hom
 import { queEsV7, comoV7, pasosV7, unicoV7Cambios, hugoV7 } from '../../data/v7';
 import { queV5 as q, bifurcacion, historiasUni, testDemo } from '../../data/v4';
 import { queEsLima } from '../../data/lima-v3';
-import { heroV4, pieV4, unicoV4Home as noEresElUnico, comoAppV4 as comoAppV7, historiasV4, uniV4 as uniNoUnicoLima, saraV4 as sara, hablemosV4 } from '../../data/home-v5';
+import { heroV4, pieV4, unicoV4Home as noEresElUnico, comoAppV4 as comoAppV7, historiasV4, uniV4 as uniNoUnicoLima, saraV4 as sara, hablemosV4, uniPasosV5 } from '../../data/home-v5';
+import CaminoPasos from '../../components/CaminoPasos.astro';
 import { universidad as uni } from '../../data/universidad';
 import { familiasPagina } from '../../data/familias';
 import { masDentro } from '../../data/mas-dentro';
@@ -406,21 +407,8 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
             <p class="uni-no__lead">{uniNoUnicoLima.texto}</p>
           </div>
         </div>
-        <!-- Gráfico del camino: empieza en «Tú», se abre en todas las opciones y desemboca en varias profesiones.
-             PENDIENTE CLIENTA: las profesiones son de ejemplo (las mismas que en «Cómo funciona») -->
-        <div class="ancho camino8" data-aparece>
-          <div class="camino8__tu"><span>Tú</span></div>
-          <p class="camino8__rotulo camino8__rotulo--1">Tres caminos, una misma profesión</p>
-          <div class="camino8__izq" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50 C 50 50, 50 15.03, 100 15.03" class="camino8__l" /><path d="M0 50 L 100 50" class="camino8__l" /><path d="M0 50 C 50 50, 50 84.97, 100 84.97" class="camino8__l" /></svg></div>
-          <ol class="camino8__lista" role="list" aria-label="Tres caminos para llegar a la animación 3D">
-            {uniNoUnicoLima.rutas.map((r, k) => <li style={`--k: ${k}`}><span><b>{r.t}</b><small>{r.d}</small>{r.x && <em>{r.x}</em>}</span></li>)}
-          </ol>
-          <div class="camino8__der" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="gMeta" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#f6f1e8" stop-opacity=".55" /><stop offset=".45" stop-color="#f6f1e8" stop-opacity=".55" /><stop offset="1" stop-color="#c8f53b" /></linearGradient></defs><path d="M0 15.03 C 50 15.03, 50 50, 100 50" class="camino8__l" style="stroke: url(#gMeta)" /><path d="M0 50 L 100 50" class="camino8__l" style="stroke: url(#gMeta)" /><path d="M0 84.97 C 50 84.97, 50 50, 100 50" class="camino8__l" style="stroke: url(#gMeta)" /></svg></div>
-          <p class="camino8__rotulo camino8__rotulo--2">para llegar a:</p>
-          <ul class="camino8__profs" role="list" aria-label="Profesión a la que llegas">
-            <li><span class="camino8__ic" aria-hidden="true"><span class="cubo3d"><span class="cubo3d__c"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></span></span></span><b>Animación 3D</b></li>
-          </ul>
-        </div>
+        <!-- Gráfico del camino en tres pasos: Tú → los estudios → dónde → resultado -->
+        <CaminoPasos rutas={uniNoUnicoLima.rutas} donde={uniPasosV5.donde} resultado={uniPasosV5.resultado} />
       </section>
 
 
@@ -3612,4 +3600,6 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
   .v7unico .unico__lista { background: linear-gradient(var(--acento), var(--acento)) 0 12px / 100% 2px no-repeat; background-attachment: local; }
   @media (min-width: 40rem) { .v7unico .unico__lista { gap: 0.75rem; } }
   @media (max-width: 39.99rem) { .v7unico .unico__lista { background-position: 0 20px; } }
+  /* «La uni no es el único camino»: mismo aire arriba y abajo del bloque en ordenador */
+  @media (min-width: 1000px) { #la-uni-no-es-lo-unico { padding-block: 5.5rem !important; } }
 </style>
