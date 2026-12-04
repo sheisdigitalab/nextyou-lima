@@ -1,0 +1,36 @@
+---
+// PROPUESTAS (rama lali/home-v5) en el test «Antes de empezar» (/empezar/).
+// /empezar/ también lo usa la home publicada, así que la nueva UI solo se aplica a quien llega desde la Home 5
+// (el selector deja la combinación en sessionStorage) o a quien abre el test con ?tipo=…&color=…
+// Quien viene de la home publicada sigue viendo el test como hasta ahora.
+import './propuestas.css';
+import bricolage from '../../assets/fonts/propuesta/bricolage-grotesque.woff2?url';
+import figtree from '../../assets/fonts/propuesta/figtree.woff2?url';
+
+const caras = `
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url('${bricolage}') format('woff2-variations'); }
+@font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('${figtree}') format('woff2-variations'); }`;
+---
+
+<style set:html={caras}></style>
+<script is:inline>
+  (function () {
+    var q = new URLSearchParams(location.search), h = document.documentElement, guardado = {};
+    try { guardado = JSON.parse(sessionStorage.getItem('ny-propuesta') || '{}'); } catch (e) {}
+    ['tipo', 'color'].forEach(function (k) { var v = q.get(k) || guardado[k]; if (v) h.dataset[k] = v; });
+  })();
+</script>
+
+<style is:global>
+  /* El texto de la UI usa la sans de la propuesta */
+  html[data-tipo='bricolage'] body { font-family: var(--sans); }
+  html[data-tipo='bricolage'] .paso__titulo { font-weight: 700 !important; letter-spacing: -0.035em !important; }
+  html[data-tipo='bricolage'] .paso__campo input { font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Fucsia solo en acentos: la luz de fondo de abajo, los iconos de las fichas y el subrayado de «Prefiero no decirlo».
+     El lima sigue en el botón, la barra de progreso y la etiqueta. */
+  html[data-color='fucsia'] .paso__fondo span:last-child { background: radial-gradient(circle, var(--fucsia), transparent 65%); opacity: 0.26; }
+  html[data-color='fucsia'] .paso__fichas svg { stroke: var(--fucsia); }
+  html[data-color='fucsia'] .paso__fichas li { border-color: rgb(255 79 180 / 0.35); }
+  html[data-color='fucsia'] .paso__saltar { text-decoration-color: var(--fucsia); }
+</style>

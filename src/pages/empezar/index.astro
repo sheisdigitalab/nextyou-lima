@@ -9,6 +9,7 @@
 //  - Al terminar el segundo paso se va directo a /resultados-v3/?nombre=… (menores de 14 con correo: pantalla final).
 import V5 from '../../layouts/V5.astro';
 import { BASE, ENLACES } from '../../config';
+import PropuestaTest from '../../components/propuestas/PropuestaTest.astro';
 
 const INICIO = BASE;
 const DESTINO_TEST = '#'; // PENDIENTE: URL del test
@@ -21,6 +22,7 @@ const DESTINO_TEST = '#'; // PENDIENTE: URL del test
   soloBachillerato
   ruta=""
 >
+  <PropuestaTest />
   <main id="contenido" class="paso">
     <div class="paso__fondo" aria-hidden="true"><span></span><span></span></div>
 

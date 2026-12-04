@@ -33,6 +33,8 @@ const grupos = [
   // Antes de pintar: marca <html> con la combinación por defecto o con la de la URL, para que no se vea un salto
   var q = new URLSearchParams(location.search), h = document.documentElement;
   Object.keys(POR_DEFECTO).forEach(function (k) { h.dataset[k] = q.get(k) || POR_DEFECTO[k]; });
+  // El test (/empezar/) lee esta combinación para verse igual que la Home 5
+  try { sessionStorage.setItem('ny-propuesta', JSON.stringify({ tipo: h.dataset.tipo, color: h.dataset.color })); } catch (e) {}
 </script>
 
 <div class="prop" data-prop>
@@ -65,6 +67,7 @@ const grupos = [
     if (b.dataset.defecto === 'si') q.delete(k); else q.set(k, v);
     history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
     marcar();
+    try { sessionStorage.setItem('ny-propuesta', JSON.stringify({ tipo: h.dataset.tipo, color: h.dataset.color })); } catch (e) {}
     dispatchEvent(new Event('resize')); // los bloques que miden su sitio se recolocan
   }));
   abrir.addEventListener('click', () => {

@@ -120,3 +120,6 @@ html:is([data-chicos='mosaico'], [data-chicos='corro'], [data-chicos='ruta']) .c
 
 /* El sello de «Billetes» entra ampliado: que no ensanche la página en móvil */
 .prop-uni--billetes { overflow-x: clip; }
+
+/* Más aire entre los billetes y la sección clara de los caminos */
+html[data-uni] body #la-uni-no-es-lo-unico.v7uni { padding-bottom: clamp(6rem, 4rem + 6vw, 10rem) !important; }
