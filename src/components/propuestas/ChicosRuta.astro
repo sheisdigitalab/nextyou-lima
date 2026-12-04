@@ -1,0 +1,134 @@
+---
+// PROPUESTA E · «Jóvenes como tú» como tendedero: un mismo hilo lima pasa por encima de todos y cada retrato cuelga de él,
+// a distinta altura, sin tocar las caras. Termina en «Tú». El hilo se tiende con el scroll.
+// PLACEHOLDER: personas reales.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { CTA_PRINCIPAL } from '../../config';
+interface Props { personas: { nombre: string; edad: number; cita: string; alt: string; foto: ImageMetadata }[] }
+const { personas } = Astro.props;
+const ENCUADRE: Record<string, string> = { Nil: '50% 35%', Alba: '50% 20%', Jan: '50% 28%', 'Sofía': '50% 24%' };
+---
+
+<div class="prop-chicos prop-chicos--ruta" data-placeholder="true">
+  <div class="pruta" data-pruta>
+    <div class="pruta__pista">
+      <ul class="pruta__lista" role="list" aria-label="Testimonios">
+        {personas.map((p) => (
+          <li class="pruta__persona">
+            <div class="pruta__foto"><Image src={p.foto} alt={p.alt} width={600} quality={75} style={`object-position:${ENCUADRE[p.nombre] ?? '50% 25%'}`} /></div>
+            <p class="pruta__quien">{p.nombre}, {p.edad}</p>
+            <p class="pruta__cita">«{p.cita}»</p>
+          </li>
+        ))}
+        <li class="pruta__persona pruta__persona--tu">
+          <a class="pruta__foto pruta__tu" href={CTA_PRINCIPAL.href} aria-label="Haz el test gratis"><span>Tú</span></a>
+        </li>
+      </ul>
+
+      <svg class="pruta__linea" aria-hidden="true">
+        <path data-fondo />
+        <path data-trazo />
+        <path data-cuerdas />
+        <g data-pinzas></g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Un solo hilo une el borde de arriba de todas las fotos y acaba en «Tú».
+  // Se dibuja con el scroll y retrocede al subir. Sin JavaScript o con «reducir movimiento», se ve entera.
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-pruta]').forEach((pruta) => {
+    const pista = pruta.querySelector<HTMLElement>('.pruta__pista')!;
+    const svg = pruta.querySelector<SVGSVGElement>('.pruta__linea')!;
+    const fondo = svg.querySelector<SVGPathElement>('[data-fondo]')!;
+    const trazo = svg.querySelector<SVGPathElement>('[data-trazo]')!;
+    const cuerdas = svg.querySelector<SVGPathElement>('[data-cuerdas]')!;
+    const pinzas = svg.querySelector<SVGGElement>('[data-pinzas]')!;
+    const fotos = [...pruta.querySelectorAll<HTMLElement>('.pruta__foto')];
+    let largo = 0, actual = -1, cuadro = 0, visible = false;
+
+    const montar = () => {
+      const w = pista.scrollWidth, h = pista.offsetHeight;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.style.width = `${w}px`; svg.style.height = `${h}px`;
+      const c = fotos.map((f) => { let x = 0, y = 0, e: HTMLElement | null = f; while (e && e !== pista) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent as HTMLElement | null; } return { x, y, w: f.offsetWidth, h: f.offsetHeight }; });
+      // El hilo va por encima de todas las fotos; de cada pinza baja una cuerda corta hasta su foto
+      const arriba = Math.min(...c.map((f) => f.y)) - 40;
+      const pts: [number, number][] = [[c[0].x - 40, arriba - 8], ...c.map((f) => [f.x + f.w / 2, arriba] as [number, number])];
+      cuerdas.setAttribute('d', c.map((f) => `M${f.x + f.w / 2},${arriba} V${f.y}`).join(' '));
+      pinzas.innerHTML = c.map((f) => `<circle cx="${f.x + f.w / 2}" cy="${arriba}" r="6.5" />`).join('');
+      let d = `M${pts[0][0]},${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = (bx - ax) * 0.3, cae = Math.min(22, (bx - ax) * 0.1);
+        d += ` C${ax + dx},${ay + cae} ${bx - dx},${by + cae} ${bx},${by}`;
+      }
+      fondo.setAttribute('d', d); trazo.setAttribute('d', d);
+      largo = trazo.getTotalLength();
+      trazo.style.strokeDasharray = `${largo}`;
+      actual = -1; pedir();
+    };
+
+    const meta = () => {
+      if (quieto.matches) return largo;
+      const r = pruta.getBoundingClientRect(), alto = innerHeight;
+      return largo * Math.min(1, Math.max(0, (alto * 0.85 - r.top) / (r.height + alto * 0.25)));
+    };
+    const pintar = () => {
+      cuadro = 0;
+      const fin = meta();
+      actual = actual < 0 || quieto.matches ? fin : actual + (fin - actual) * 0.12;
+      if (Math.abs(fin - actual) < 0.5) actual = fin;
+      trazo.style.strokeDashoffset = `${largo - actual}`;
+      pruta.classList.toggle('pruta--llega', actual >= largo - 2);
+      if (actual !== fin) pedir();
+    };
+    const pedir = () => { if (!cuadro) cuadro = requestAnimationFrame(pintar); };
+
+    pruta.classList.add('pruta--vivo');
+    new ResizeObserver(montar).observe(pista);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; pedir(); }, { rootMargin: '100px' }).observe(pruta);
+    addEventListener('scroll', () => { if (visible) pedir(); }, { passive: true });
+    pista.parentElement!.addEventListener('scroll', pedir, { passive: true });
+  });
+</script>
+
+<style>
+  .pruta { --linea-c: var(--acento); overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--margen) * -1); padding: 4rem var(--margen) 0.5rem; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen); }
+  .pruta::-webkit-scrollbar { display: none; }
+  .pruta__pista { position: relative; width: max-content; }
+
+  .pruta__lista { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 15rem; gap: 1rem; align-items: start; }
+  .pruta p { margin: 0; }
+  .pruta__persona { position: relative; scroll-snap-align: start; display: grid; gap: 0.375rem; }
+  .pruta__foto { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 1.25rem; overflow: hidden; background: var(--tarjeta, #24201c); margin-bottom: 0.625rem; }
+  .pruta__foto :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; border: 0 !important; }
+  .pruta__quien { font-size: 0.875rem; font-weight: 700; color: var(--gris); }
+  .pruta__cita { font-family: var(--titular); font-weight: 700; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--crema); text-wrap: balance; }
+
+  /* «Tú»: la última parada, en crema; se vuelve lima cuando llega el hilo */
+  .pruta__tu { display: grid; place-items: center; background: var(--crema); color: #161412; text-decoration: none; box-shadow: inset 0 0 0 1.5px rgb(22 20 18 / 0.12); }
+  .pruta__tu span { font-family: var(--titular); font-weight: 800; font-size: 3.5rem; letter-spacing: -0.04em; translate: 0 1.5rem; }
+  .pruta__tu:hover span { scale: 1.05; }
+  .pruta__tu:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; }
+  .pruta--llega .pruta__tu { background: var(--acento); transition: background-color 500ms ease; }
+
+  /* El hilo, por encima de las fotos; las cuerdas bajan hasta el borde de cada una */
+  .pruta__linea { position: absolute; z-index: 2; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+  .pruta__linea path { fill: none; stroke-linecap: round; }
+  .pruta__linea [data-fondo] { stroke: rgb(246 241 232 / 0.18); stroke-width: 1.5; stroke-dasharray: 2 8; }
+  .pruta__linea [data-trazo] { stroke: var(--linea-c); stroke-width: 3; }
+  .pruta__linea [data-cuerdas] { stroke: rgb(246 241 232 / 0.35); stroke-width: 1.5; }
+  .pruta__linea [data-pinzas] :global(circle) { fill: var(--linea-c); stroke: #161412; stroke-width: 4; paint-order: stroke; }
+
+  @media (min-width: 64rem) {
+    .pruta { overflow: visible; margin-inline: 0; padding: 4.5rem 0 0.5rem; }
+    .pruta__pista { width: auto; }
+    .pruta__lista { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+    .pruta__persona:nth-child(even) { margin-top: 3rem; }
+    .pruta__cita { font-size: 1.125rem; }
+    .pruta__tu span { font-size: 4.5rem; }
+  }
+</style>

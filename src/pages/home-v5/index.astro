@@ -16,6 +16,16 @@ import { queEsLima } from '../../data/lima-v3';
 import { heroV4, pieV4, unicoV4Home as noEresElUnico, comoAppV4 as comoAppV7, historiasV4, uniV4 as uniNoUnicoLima, saraV4 as sara, hablemosV4, uniPasosV5 } from '../../data/home-v5';
 import CaminoPasos from '../../components/CaminoPasos.astro';
 import CaminoChicos from '../../components/CaminoChicos.astro';
+// PROPUESTAS (rama lali/home-v5): selector y variantes para comparar. Quitar lo que no se elija antes de publicar
+import Selector from '../../components/propuestas/Selector.astro';
+import ChicosChat from '../../components/propuestas/ChicosChat.astro';
+import ChicosCromos from '../../components/propuestas/ChicosCromos.astro';
+import ChicosMosaico from '../../components/propuestas/ChicosMosaico.astro';
+import ChicosCorro from '../../components/propuestas/ChicosCorro.astro';
+import ChicosRuta from '../../components/propuestas/ChicosRuta.astro';
+import UniAnios from '../../components/propuestas/UniAnios.astro';
+import UniBilletes from '../../components/propuestas/UniBilletes.astro';
+import UniNoLineal from '../../components/propuestas/UniNoLineal.astro';
 import { universidad as uni } from '../../data/universidad';
 import { familiasPagina } from '../../data/familias';
 import { masDentro } from '../../data/mas-dentro';
@@ -102,6 +112,7 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
 ---
 
 <V5 titulo={SITIO.titulo} descripcion={SITIO.descripcion} actual="bachillerato" soloBachillerato ruta="home-v5/" cta={{ texto: hablemosV4.menu, href: CTA_PRINCIPAL.href }} lemaPie={pieV4} altSocial={hablemosV4.altSocial} sinAvisoTest sinHistorias={!mostrarHistorias}>
+    <Selector />
     <main id="contenido">
       <!-- ===================== Portada =====================
            Nada más entrar se entiende qué es: título (h1), una frase y el botón del test.
@@ -145,6 +156,11 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
             <p class="cabecera__sub">{noEresElUnico.preguntas}</p>
           </header>
           <CaminoChicos personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
+          <ChicosChat personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
+          <ChicosCromos personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
+          <ChicosMosaico personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
+          <ChicosCorro personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
+          <ChicosRuta personas={noEresElUnico.personas.map((p) => ({ ...p, ...(unicoV7Cambios[p.nombre] ?? {}) }))} />
         </div>
       </section>
 
@@ -397,6 +413,20 @@ const cursiva = (texto: string, palabra: string) => texto.replace(palabra, `<em>
         </div>
         <!-- Gráfico del camino en tres pasos: Tú → los estudios → dónde → resultado -->
         <CaminoPasos rutas={uniNoUnicoLima.rutas} donde={uniPasosV5.donde} resultado={uniPasosV5.resultado} />
+        <UniAnios rutas={uniNoUnicoLima.rutas} donde={uniPasosV5.donde} resultado={uniPasosV5.resultado} />
+        <UniBilletes rutas={uniNoUnicoLima.rutas} donde={uniPasosV5.donde} resultado={uniPasosV5.resultado} />
+      </section>
+
+      <!-- ===================== Caminos no lineales · fondo claro (propuesta de Lali, 4 dic) =====================
+           PENDIENTE CLIENTA: titular, subtítulo y las tres etiquetas de giro son texto nuevo, sin validar -->
+      <section id="caminos-no-lineales" class="seccion nlsec" aria-labelledby="nl-titulo">
+        <div class="ancho">
+          <header class="cabecera cabecera--centro" data-aparece>
+            <h2 id="nl-titulo" class="titular">No hay <em>una sola forma</em> de llegar</h2>
+            <p class="cabecera__sub">Hay muchas, y te ayudamos a encontrar la tuya.</p>
+          </header>
+        </div>
+        <UniNoLineal tema="claro" rutas={uniNoUnicoLima.rutas} donde={uniPasosV5.donde} resultado={uniPasosV5.resultado} />
       </section>
 
 

@@ -1,0 +1,94 @@
+---
+// PROPUESTA D · «Jóvenes como tú» como corro: las caras, grandes y solapadas, forman un solo grupo y «Tú» cierra el corro.
+// Encima, la frase de quien está activo; va pasando sola y cambia al pasar el ratón o el foco. PLACEHOLDER: personas reales.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { CTA_PRINCIPAL } from '../../config';
+interface Props { personas: { nombre: string; edad: number; cita: string; alt: string; foto: ImageMetadata }[] }
+const { personas } = Astro.props;
+const ENCUADRE: Record<string, string> = { Nil: '50% 32%', Alba: '50% 22%', Jan: '50% 30%', 'Sofía': '50% 25%' };
+---
+
+<div class="prop-chicos prop-chicos--corro" data-placeholder="true">
+  <div class="corro" data-corro>
+    <ul class="corro__frases" role="list" aria-label="Testimonios">
+      {personas.map((p, i) => (
+        <li class:list={['corro__frase', { on: i === 0 }]} data-i={i}>
+          <p class="corro__cita">«{p.cita}»</p>
+          <p class="corro__quien">{p.nombre}, {p.edad}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="corro__caras">
+      {personas.map((p, i) => (
+        <button type="button" class:list={['corro__cara', { on: i === 0 }]} data-i={i} aria-label={`${p.nombre}, ${p.edad}`} style={`--i:${i}`}>
+          <Image src={p.foto} alt="" width={320} quality={70} style={`object-position:${ENCUADRE[p.nombre] ?? '50% 30%'}`} />
+        </button>
+      ))}
+      <a class="corro__tu" href={CTA_PRINCIPAL.href} aria-label="Haz el test gratis" style={`--i:${personas.length}`}><span>Tú</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sin JavaScript se ven todas las frases en lista. Con él, una cada vez: pasa sola cada 4 s y se para al tocar
+  document.querySelectorAll<HTMLElement>('[data-corro]').forEach((corro) => {
+    const frases = [...corro.querySelectorAll<HTMLElement>('.corro__frase')];
+    const caras = [...corro.querySelectorAll<HTMLButtonElement>('.corro__cara')];
+    corro.classList.add('corro--vivo');
+    let i = 0, reloj = 0;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ir = (n: number) => {
+      i = n;
+      frases.forEach((f, k) => { f.classList.toggle('on', k === n); f.setAttribute('aria-hidden', String(k !== n)); });
+      caras.forEach((c, k) => { c.classList.toggle('on', k === n); c.setAttribute('aria-pressed', String(k === n)); });
+    };
+    const seguir = () => { clearInterval(reloj); if (!quieto) reloj = window.setInterval(() => ir((i + 1) % caras.length), 4000); };
+    caras.forEach((c, k) => {
+      c.addEventListener('mouseenter', () => { ir(k); clearInterval(reloj); });
+      c.addEventListener('focus', () => { ir(k); clearInterval(reloj); });
+      c.addEventListener('click', () => { ir(k); clearInterval(reloj); });
+    });
+    corro.querySelector('.corro__caras')!.addEventListener('mouseleave', seguir);
+    ir(0);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { corro.classList.add('corro--llega'); seguir(); } else clearInterval(reloj); }, { threshold: 0.3 }).observe(corro);
+  });
+</script>
+
+<style>
+  .corro { display: grid; justify-items: center; gap: 2.5rem; }
+  .corro p { margin: 0; }
+  .corro__frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; width: min(100%, 40rem); text-align: center; }
+  .corro__cita { font-family: var(--titular); font-weight: 700; font-size: clamp(1.375rem, 1.05rem + 1.4vw, 2.25rem); line-height: 1.18; letter-spacing: -0.02em; color: var(--crema); text-wrap: balance; }
+  .corro__quien { margin-top: 0.75rem !important; font-size: 0.9375rem; font-weight: 600; color: var(--gris); }
+  /* Con JavaScript: todas las frases en la misma celda, una visible */
+  .corro--vivo .corro__frases { grid-template-areas: 'f'; min-height: 8.5rem; align-items: center; }
+  .corro--vivo .corro__frase { grid-area: f; opacity: 0; translate: 0 10px; filter: blur(4px); transition: opacity 400ms ease, translate 600ms cubic-bezier(0.16, 1, 0.3, 1), filter 400ms ease; pointer-events: none; }
+  .corro--vivo .corro__frase.on { opacity: 1; translate: 0 0; filter: none; }
+
+  /* Las caras, solapadas: un solo grupo */
+  .corro__caras { display: flex; align-items: center; justify-content: center; padding-inline: 1rem; }
+  .corro__cara, .corro__tu { --lado: 4.75rem; position: relative; flex: none; width: var(--lado); height: var(--lado); margin-left: calc(var(--lado) * -0.22); border-radius: 50%; border: 0; padding: 0; background: var(--tarjeta, #24201c); box-shadow: 0 0 0 4px var(--negro); cursor: pointer; transition: translate 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease; }
+  .corro__caras > :first-child { margin-left: 0; }
+  .corro__cara :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 0 !important; filter: grayscale(0.35); transition: filter 300ms ease; }
+  .corro__cara.on { z-index: 2; translate: 0 -10px; box-shadow: 0 0 0 4px var(--negro), 0 0 0 6px var(--acento); }
+  .corro__cara.on :global(img) { filter: none; }
+  :global(html[data-color='fucsia']) .corro__cara.on { box-shadow: 0 0 0 4px var(--negro), 0 0 0 6px var(--fucsia); }
+  .corro__cara:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--negro), 0 0 0 7px var(--crema); }
+  .corro__tu { z-index: 1; display: grid; place-items: center; background: var(--acento); color: #161412; text-decoration: none; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; letter-spacing: -0.02em; }
+  .corro__tu:hover { translate: 0 -6px; }
+  .corro__tu:focus-visible { outline: 3px solid var(--crema); outline-offset: 4px; }
+
+  /* Llegada: el corro se junta desde el centro */
+  .corro--vivo .corro__cara, .corro--vivo .corro__tu { opacity: 0; scale: 0.6; }
+  .corro--llega .corro__cara, .corro--llega .corro__tu { opacity: 1; scale: 1; transition: opacity 400ms ease calc(var(--i) * 90ms), scale 700ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 90ms), translate 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease; }
+
+  @media (min-width: 64rem) {
+    .corro { gap: 3.5rem; }
+    .corro__cara, .corro__tu { --lado: 9rem; }
+    .corro__tu { font-size: 2.25rem; }
+    .corro__cara.on { translate: 0 -16px; }
+    .corro--vivo .corro__frases { min-height: 9.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .corro__frase, .corro__cara, .corro__tu, .corro__cara :global(img) { transition: none !important; } }
+</style>

@@ -1,0 +1,77 @@
+---
+// PROPUESTAS (rama lali/home-v5): selector para comparar tipografías, acento fucsia y variantes de bloque.
+// Por defecto sale la combinación elegida por Lali el 4 dic (POR_DEFECTO). Lo que se cambia se guarda en la URL para pasar un enlace.
+// Antes de publicar: fijar la combinación en el HTML y quitar el selector.
+import './propuestas.css';
+import bricolage from '../../assets/fonts/propuesta/bricolage-grotesque.woff2?url';
+import figtree from '../../assets/fonts/propuesta/figtree.woff2?url';
+import unbounded from '../../assets/fonts/propuesta/unbounded.woff2?url';
+import onest from '../../assets/fonts/propuesta/onest.woff2?url';
+import funnelD from '../../assets/fonts/propuesta/funnel-display.woff2?url';
+import funnelS from '../../assets/fonts/propuesta/funnel-sans.woff2?url';
+
+const caras = `
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url('${bricolage}') format('woff2-variations'); }
+@font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('${figtree}') format('woff2-variations'); }
+@font-face { font-family: 'Unbounded'; font-weight: 200 900; font-display: swap; src: url('${unbounded}') format('woff2-variations'); }
+@font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url('${onest}') format('woff2-variations'); }
+@font-face { font-family: 'Funnel Display'; font-weight: 300 800; font-display: swap; src: url('${funnelD}') format('woff2-variations'); }
+@font-face { font-family: 'Funnel Sans'; font-weight: 300 800; font-display: swap; src: url('${funnelS}') format('woff2-variations'); }`;
+
+const POR_DEFECTO = { tipo: 'bricolage', color: 'fucsia', chicos: 'mosaico', que: 'centrado', uni: 'billetes' } as Record<string, string>;
+const grupos = [
+  { k: 'tipo', t: 'Tipografía', ops: [['archivo', 'Actual (Archivo)'], ['bricolage', 'Bricolage + Figtree'], ['unbounded', 'Unbounded + Onest'], ['funnel', 'Funnel']] },
+  { k: 'color', t: 'Acento', ops: [['lima', 'Solo lima'], ['fucsia', 'Lima + fucsia']] },
+  { k: 'chicos', t: 'Jóvenes como tú', ops: [['actual', 'Actual (camino)'], ['chat', 'A · Chat de grupo'], ['cromos', 'B · Cromos'], ['mosaico', 'C · Mosaico'], ['corro', 'D · Corro'], ['ruta', 'E · Ruta']] },
+  { k: 'que', t: '¿Qué es NextYou?', ops: [['actual', 'Actual'], ['tarjeta', 'A · Tarjeta lima'], ['centrado', 'B · Centrado']] },
+  { k: 'uni', t: 'La uni no es el único camino', ops: [['actual', 'Actual (globo)'], ['anios', 'A · Línea de años'], ['billetes', 'B · Billetes']] },
+];
+---
+
+<style set:html={caras}></style>
+<script is:inline define:vars={{ POR_DEFECTO }}>
+  // Antes de pintar: marca <html> con la combinación por defecto o con la de la URL, para que no se vea un salto
+  var q = new URLSearchParams(location.search), h = document.documentElement;
+  Object.keys(POR_DEFECTO).forEach(function (k) { h.dataset[k] = q.get(k) || POR_DEFECTO[k]; });
+</script>
+
+<div class="prop" data-prop>
+  <div class="prop__caja" id="prop-caja" hidden>
+    {grupos.map((g) => (
+      <fieldset class="prop__grupo">
+        <legend>{g.t}</legend>
+        <div class="prop__ops">
+          {g.ops.map(([v, t]) => <button type="button" data-k={g.k} data-v={v} data-defecto={POR_DEFECTO[g.k] === v ? 'si' : undefined} aria-pressed="false">{t}</button>)}
+        </div>
+      </fieldset>
+    ))}
+    <p class="prop__nota">Solo para comparar en local. El enlace de la barra guarda la combinación.</p>
+  </div>
+  <button type="button" class="prop__abrir" aria-expanded="false" aria-controls="prop-caja"><i aria-hidden="true"></i>Propuestas</button>
+</div>
+
+<script>
+  const h = document.documentElement;
+  const caja = document.getElementById('prop-caja')!;
+  const abrir = document.querySelector<HTMLButtonElement>('.prop__abrir')!;
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('.prop__ops button')];
+  const marcar = () => botones.forEach((b) => {
+    b.setAttribute('aria-pressed', String(h.dataset[b.dataset.k!] === b.dataset.v));
+  });
+  botones.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.k!, v = b.dataset.v!;
+    h.dataset[k] = v;
+    const q = new URLSearchParams(location.search);
+    if (b.dataset.defecto === 'si') q.delete(k); else q.set(k, v);
+    history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
+    marcar();
+    dispatchEvent(new Event('resize')); // los bloques que miden su sitio se recolocan
+  }));
+  abrir.addEventListener('click', () => {
+    const abierto = caja.hidden;
+    caja.hidden = !abierto;
+    abrir.setAttribute('aria-expanded', String(abierto));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !caja.hidden) { caja.hidden = true; abrir.setAttribute('aria-expanded', 'false'); abrir.focus(); } });
+  marcar();
+</script>

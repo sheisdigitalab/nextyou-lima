@@ -1,0 +1,109 @@
+---
+// PROPUESTA A · «La uni no es el único camino» como línea de años: cada camino es una barra partida en sus tramos
+// (4 · 2 + 2 · 1 + 2 + 1), todas a la misma escala. Se ve de un vistazo que los tres tardan lo mismo y llegan al mismo sitio.
+// PENDIENTE CLIENTA: mismos textos que el bloque actual, sin validar.
+interface Props {
+  rutas: { t: string; d: string }[];
+  donde: { texto: string };
+  resultado: string;
+}
+const { rutas, donde, resultado } = Astro.props;
+const tramos = (d: string) => (d.match(/\d+/g) ?? ['1']).map(Number);
+const total = Math.max(...rutas.map((r) => tramos(r.d).reduce((a, b) => a + b, 0)));
+---
+
+<div class="prop-uni prop-uni--anios">
+  <div class="ancho anios" data-anios>
+    <div class="anios__tu"><span>Tú</span></div>
+    <ol class="anios__rutas" role="list" aria-label="Caminos de estudios">
+      {rutas.map((r) => (
+        <li class="anios__ruta">
+          <p class="anios__cab"><b class="anios__t">{r.t}</b><span class="anios__d">{r.d}</span></p>
+          <div class="anios__barra" aria-hidden="true">
+            {tramos(r.d).map((n, k) => <span class={`anios__tramo anios__tramo--${k}`} style={`--n:${n}; flex:${n} 1 0`}></span>)}
+            {tramos(r.d).reduce((a, b) => a + b, 0) < total && <span style={`flex:${total - tramos(r.d).reduce((a, b) => a + b, 0)} 1 0`}></span>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="anios__meta">
+      <span class="anios__globo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="20" /><ellipse cx="24" cy="24" rx="8.5" ry="20" /><path d="M4 24h40M7 14h34M7 34h34" /></svg>
+      </span>
+      <b class="anios__resultado">{resultado}</b>
+      <p class="anios__donde">{donde.texto}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Las barras se llenan de izquierda a derecha, una detrás de otra, al entrar en pantalla
+  document.querySelectorAll<HTMLElement>('[data-anios]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.add('anios--vivo');
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      el.classList.add('anios--llega');
+    }, { threshold: 0.35 }).observe(el);
+  });
+</script>
+
+<style>
+  .anios { --linea: rgb(246 241 232 / 0.28); --seg-0: var(--acento); --seg-1: #f6f1e8; --seg-2: #9fc22e; position: relative; display: grid; gap: 0; margin-top: 3rem; max-width: 30rem; }
+  :global(html[data-color='fucsia']) .anios { --seg-1: var(--fucsia); --seg-2: #f6f1e8; }
+  .anios p, .anios ol { margin: 0; }
+
+  .anios__tu span { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--crema); color: #161412; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; }
+
+  /* Móvil: una columna con una espina vertical que une Tú, los tres caminos y el resultado */
+  .anios__rutas { list-style: none; padding: 1.75rem 0 1.75rem 2.25rem; margin-left: 2.25rem !important; border-left: 1px solid var(--linea); display: grid; gap: 1.75rem; }
+  .anios__ruta { position: relative; display: grid; gap: 0.625rem; }
+  .anios__ruta::before { content: ''; position: absolute; left: -2.25rem; top: 0.75rem; width: 1.5rem; height: 1px; background: var(--linea); }
+  .anios__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .anios__t { font-family: var(--titular); font-weight: 700; font-size: 1.125rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--crema); }
+  .anios__d { flex: none; font-size: 0.9375rem; font-weight: 600; color: var(--gris); font-variant-numeric: tabular-nums; }
+  .anios__barra { display: flex; gap: 0.25rem; height: 0.875rem; }
+  .anios__tramo { position: relative; border-radius: 999px; background: var(--seg-0); overflow: hidden; }
+  .anios__tramo--1 { background: var(--seg-1); }
+  .anios__tramo--2 { background: var(--seg-2); }
+  /* Muescas de cada año dentro del tramo */
+  .anios__tramo::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 1.5px), rgb(22 20 18 / 0.55) calc(100% / var(--n) - 1.5px) calc(100% / var(--n))); }
+
+  .anios__meta { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0.25rem; align-items: center; }
+  .anios__globo { grid-row: 1 / 3; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 2px solid var(--acento); color: var(--crema); }
+  .anios__globo svg { width: 2.25rem; height: 2.25rem; }
+  .anios__resultado { align-self: end; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; line-height: 1.1; letter-spacing: -0.015em; color: var(--crema); }
+  .anios__donde { align-self: start; font-size: 0.9375rem; color: var(--gris); }
+
+  /* Llenado de las barras */
+  .anios--vivo .anios__tramo { clip-path: inset(0 100% 0 0 round 999px); }
+  .anios--llega .anios__tramo { clip-path: inset(0 0 0 0 round 999px); transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .anios--llega .anios__ruta:nth-child(1) .anios__tramo--0 { transition-delay: 0.1s; }
+  .anios--llega .anios__ruta:nth-child(2) .anios__tramo--0 { transition-delay: 0.45s; }
+  .anios--llega .anios__ruta:nth-child(2) .anios__tramo--1 { transition-delay: 0.95s; }
+  .anios--llega .anios__ruta:nth-child(3) .anios__tramo--0 { transition-delay: 0.8s; }
+  .anios--llega .anios__ruta:nth-child(3) .anios__tramo--1 { transition-delay: 1.15s; }
+  .anios--llega .anios__ruta:nth-child(3) .anios__tramo--2 { transition-delay: 1.65s; }
+  .anios--vivo .anios__globo { transition: box-shadow 600ms ease 2.4s, scale 600ms cubic-bezier(0.16, 1, 0.3, 1) 2.4s; }
+  .anios--llega .anios__globo { scale: 1.06; box-shadow: 0 10px 34px -6px color-mix(in srgb, var(--acento) 55%, transparent); }
+
+  /* Ordenador: en horizontal. Tú a la izquierda, las tres barras en el centro y el resultado a la derecha, unidos por corchetes */
+  @media (min-width: 64rem) {
+    .anios { max-width: 64rem; margin-inline: auto; margin-top: 4rem; grid-template-columns: 6rem minmax(0, 1fr) 15rem; align-items: center; }
+    .anios__tu span { width: 6rem; height: 6rem; font-size: 1.5rem; }
+    .anios__rutas { margin: 0 0 0 3rem !important; padding: 0 3rem 0 2.5rem; border-left: 1px solid var(--linea); border-right: 1px solid var(--linea); gap: 2.25rem; position: relative; }
+    .anios__rutas::before, .anios__rutas::after { content: ''; position: absolute; top: 50%; width: 3rem; height: 1px; background: var(--linea); }
+    .anios__rutas::before { left: -3rem; }
+    .anios__rutas::after { right: -3rem; }
+    .anios__ruta::before { left: -2.5rem; top: auto; bottom: 0.4375rem; width: 2rem; }
+    .anios__ruta::after { content: ''; position: absolute; right: -3rem; bottom: 0.4375rem; width: 2.5rem; height: 1px; background: var(--linea); }
+    .anios__t { font-size: 1.25rem; }
+    .anios__barra { height: 1rem; }
+    .anios__meta { margin-left: 3rem; grid-template-columns: 1fr; justify-items: start; row-gap: 0.75rem; }
+    .anios__globo { grid-row: auto; width: 6rem; height: 6rem; }
+    .anios__globo svg { width: 3rem; height: 3rem; }
+    .anios__resultado { font-size: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .anios__tramo, .anios__globo { transition: none !important; } }
+</style>

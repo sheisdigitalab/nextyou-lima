@@ -1,0 +1,100 @@
+---
+// PROPUESTA B · «La uni no es el único camino» como tres billetes: mismo origen (Tú), mismo destino (el resultado),
+// distinto trayecto y duración. El sello «En cualquier parte del mundo» va estampado encima.
+// PENDIENTE CLIENTA: mismos textos que el bloque actual, sin validar.
+interface Props {
+  rutas: { t: string; d: string }[];
+  donde: { texto: string };
+  resultado: string;
+}
+const { rutas, donde, resultado } = Astro.props;
+const sello = `${donde.texto} · `;
+---
+
+<div class="prop-uni prop-uni--billetes">
+  <div class="ancho billetes" data-billetes>
+    <ol class="billetes__lista" role="list" aria-label="Caminos de estudios">
+      {rutas.map((r, i) => (
+        <li class={`billete billete--${i}`} style={`--i:${i}`}>
+          <div class="billete__cuerpo">
+            <p class="billete__trayecto"><span>Tú</span><svg aria-hidden="true" viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h37M33 1.5 38 6l-5 4.5" /></svg><span>{resultado}</span></p>
+            <b class="billete__t">{r.t}</b>
+          </div>
+          <div class="billete__talon"><span class="billete__d">{r.d}</span></div>
+        </li>
+      ))}
+    </ol>
+    <div class="billetes__sello" role="img" aria-label={donde.texto}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="sello-circulo" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" /></defs>
+        <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1" />
+        <text><textPath href="#sello-circulo" textLength="282" lengthAdjust="spacing">{sello}</textPath></text>
+        <g fill="none" stroke="currentColor" stroke-width="1.2" transform="translate(44 44)"><circle cx="16" cy="16" r="14" /><ellipse cx="16" cy="16" rx="6" ry="14" /><path d="M2 16h28M4.5 9h23M4.5 23h23" /></g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-billetes]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.add('billetes--vivo');
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      el.classList.add('billetes--llega');
+    }, { threshold: 0.3 }).observe(el);
+  });
+</script>
+
+<style>
+  .billetes { --talon-0: var(--acento); --talon-1: #e3f7a1; --talon-2: #d9d4ca; position: relative; margin-top: 6rem; max-width: 30rem; }
+  :global(html[data-color='fucsia']) .billetes { --talon-1: var(--fucsia); }
+  .billetes p, .billetes ol { margin: 0; }
+  .billetes__lista { list-style: none; padding: 0; display: grid; gap: 0.875rem; }
+
+  /* Billete en horizontal (móvil): cuerpo crema y talón de color separado por un trepado */
+  .billete { --muesca: 0.75rem; display: grid; grid-template-columns: minmax(0, 1fr) 6rem; min-height: 7.5rem; color: #161412; rotate: calc((var(--i) - 1) * -1deg);
+    /* Las dos muescas del corte, arriba y abajo */
+    -webkit-mask: radial-gradient(circle var(--muesca) at calc(100% - 6rem) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--muesca) at calc(100% - 6rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle var(--muesca) at calc(100% - 6rem) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--muesca) at calc(100% - 6rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+  .billete__cuerpo { display: grid; align-content: space-between; gap: 1rem; padding: 1rem 1.125rem 1.125rem; border-radius: 1rem 0 0 1rem; background: var(--crema); }
+  .billete__trayecto { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; color: var(--gris-oscuro); }
+  .billete__trayecto svg { width: 1.75rem; flex: none; }
+  .billete__t { font-family: var(--titular); font-weight: 800; font-size: 1.3125rem; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .billete__talon { display: grid; place-items: center; padding: 0.75rem; border-radius: 0 1rem 1rem 0; background: var(--talon-0); border-left: 2px dashed rgb(22 20 18 / 0.35); text-align: center; }
+  .billete--1 .billete__talon { background: var(--talon-1); }
+  .billete--2 .billete__talon { background: var(--talon-2); }
+  .billete__d { font-family: var(--titular); font-weight: 800; font-size: 1.125rem; line-height: 1.15; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; text-wrap: balance; }
+
+  /* Sello */
+  .billetes__sello { position: absolute; z-index: 2; right: 0.25rem; top: -5rem; width: 6.5rem; aspect-ratio: 1; color: var(--crema); rotate: -14deg; pointer-events: none; }
+  .billetes__sello svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .billetes__sello text { fill: currentColor; font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+  /* Llegada: los billetes suben uno detrás de otro y el sello cae al final */
+  .billetes--vivo .billete { opacity: 0; translate: 0 1.5rem; }
+  .billetes--vivo .billetes__sello { opacity: 0; scale: 1.25; }
+  .billetes--llega .billete { opacity: 1; translate: 0 0; transition: opacity 450ms ease calc(var(--i) * 140ms), translate 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 140ms); }
+  .billetes--llega .billetes__sello { opacity: 0.92; scale: 1; transition: opacity 200ms ease 0.75s, scale 450ms cubic-bezier(0.34, 1.4, 0.64, 1) 0.75s; }
+
+  /* Ordenador: tres billetes de pie, uno al lado del otro, con el talón abajo */
+  @media (min-width: 64rem) {
+    .billetes { max-width: 58rem; margin: 4rem auto 0; }
+    .billetes__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+    .billete { grid-template-columns: 1fr; grid-template-rows: minmax(13rem, 1fr) 5.5rem; min-height: 0;
+      -webkit-mask: radial-gradient(circle var(--muesca) at 0 calc(100% - 5.5rem), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--muesca) at 100% calc(100% - 5.5rem), #0000 98%, #000) right / 51% 100% no-repeat;
+      mask: radial-gradient(circle var(--muesca) at 0 calc(100% - 5.5rem), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--muesca) at 100% calc(100% - 5.5rem), #0000 98%, #000) right / 51% 100% no-repeat;
+      transition: rotate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .billete:nth-child(2) { translate: 0 1.25rem; }
+    .billetes--llega .billete:nth-child(2) { translate: 0 1.25rem; }
+    .billete:hover { rotate: 0deg; }
+    .billete__cuerpo { padding: 1.5rem 1.5rem 1.75rem; border-radius: 1.25rem 1.25rem 0 0; }
+    .billete__t { font-size: 1.75rem; }
+    .billete__talon { border-left: 0; border-top: 2px dashed rgb(22 20 18 / 0.35); border-radius: 0 0 1.25rem 1.25rem; }
+    .billete__d { font-size: 1.375rem; }
+    .billetes__sello { width: 8.5rem; right: -2.5rem; top: -3.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .billete, .billetes__sello { transition: none !important; } }
+</style>

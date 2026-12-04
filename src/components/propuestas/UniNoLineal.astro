@@ -1,0 +1,185 @@
+---
+// PROPUESTA C · «La uni no es el único camino» como carreras no lineales: de «Tú» al resultado salen tres caminos
+// que dan vueltas, retroceden y se cruzan. Ninguno es recto y todos llegan. Cierra con la frase de «te ayudamos a encontrar la tuya».
+// PENDIENTE CLIENTA: las tres etiquetas de giro y la frase final son texto nuevo propuesto, sin validar.
+// Con tema="claro" va como sección propia sobre fondo claro (después de «La uni no es el único camino»): sin la clase de variante
+// y sin la frase final, que pasa a ser el titular de la sección.
+interface Props {
+  rutas: { t: string; d: string }[];
+  donde: { texto: string };
+  resultado: string;
+  tema?: 'oscuro' | 'claro';
+}
+const { rutas, donde, resultado, tema = 'oscuro' } = Astro.props;
+const claro = tema === 'claro';
+
+// Coordenadas en horizontal (1000 × 440). En móvil se giran: x pasa a ser y.
+type P = [number, number];
+const caminos: { pts: P[]; giro: { en: P; t: string } }[] = [
+  { pts: [[0, 220], [120, 150], [250, 90], [360, 70], [430, 120], [390, 175], [330, 135], [390, 85], [540, 70], [690, 110], [830, 170], [1000, 220]], giro: { en: [385, 128], t: 'Cambias de idea' } },
+  { pts: [[0, 220], [140, 260], [280, 310], [420, 335], [560, 300], [600, 245], [530, 250], [610, 300], [760, 320], [880, 270], [1000, 220]], giro: { en: [590, 235], t: 'Pruebas otra cosa' } },
+  { pts: [[0, 220], [110, 205], [210, 250], [290, 360], [380, 390], [470, 300], [560, 180], [660, 280], [720, 380], [820, 360], [910, 270], [1000, 220]], giro: { en: [790, 372], t: 'Trabajas y vuelves a estudiar' } },
+];
+const W = 1000, H = 440, VW = 360, VH = 580;
+const girar = ([x, y]: P): P => [(y / H) * VW, (x / W) * VH];
+// Curva suave que pasa por todos los puntos (Catmull-Rom a Bézier)
+const curva = (pts: P[]) => pts.reduce((d, p1, i) => {
+  if (i === 0) return `M${p1[0]} ${p1[1]}`;
+  const p0 = pts[i - 2] ?? pts[i - 1], pa = pts[i - 1], p3 = pts[i + 1] ?? p1;
+  const c1 = [pa[0] + (p1[0] - p0[0]) / 6, pa[1] + (p1[1] - p0[1]) / 6];
+  const c2 = [p1[0] - (p3[0] - pa[0]) / 6, p1[1] - (p3[1] - pa[1]) / 6];
+  return `${d} C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p1[0]} ${p1[1]}`;
+}, '');
+const lineas = caminos.map((c) => ({ h: curva(c.pts), v: curva(c.pts.map(girar)) }));
+---
+
+<div class:list={[claro ? 'nl-claro' : 'prop-uni prop-uni--nolineal']}>
+  <div class:list={['ancho nl', { 'nl--claro': claro }]} data-nl>
+    <div class="nl__tu"><span>Tú</span></div>
+
+    <div class="nl__mapa" aria-hidden="true">
+      {[['h', `0 0 ${W} ${H}`], ['v', `0 0 ${VW} ${VH}`]].map(([o, vb]) => (
+        <svg class={`nl__svg nl__svg--${o}`} viewBox={vb} fill="none">
+          {lineas.map((l, i) => (
+            <g class={`nl__camino nl__camino--${i}`}>
+              <path class="nl__borde" d={o === 'h' ? l.h : l.v} pathLength="1" />
+              <path id={`nl-${o}-${i}`} class="nl__trazo" d={o === 'h' ? l.h : l.v} pathLength="1" />
+              <circle class="nl__punto" r={o === 'h' ? 7 : 6}>
+                <animateMotion dur={`${7 + i * 1.3}s`} begin={`${0.6 + i * 0.5}s`} repeatCount="indefinite" rotate="auto">
+                  <mpath href={`#nl-${o}-${i}`} />
+                </animateMotion>
+              </circle>
+            </g>
+          ))}
+        </svg>
+      ))}
+      {caminos.map((c, i) => (
+        <span class={`nl__giro nl__giro--${i}`} style={`--hx:${(c.giro.en[0] / W) * 100}%; --hy:${(c.giro.en[1] / H) * 100}%; --vx:${(c.giro.en[1] / H) * 100}%; --vy:${(c.giro.en[0] / W) * 100}%`}>{c.giro.t}</span>
+      ))}
+    </div>
+
+    <div class="nl__meta">
+      <span class="nl__globo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="20" /><ellipse cx="24" cy="24" rx="8.5" ry="20" /><path d="M4 24h40M7 14h34M7 34h34" /></svg>
+      </span>
+      <b class="nl__resultado">{resultado}</b>
+      <p class="nl__donde">{donde.texto}</p>
+    </div>
+
+    <ul class="nl__leyenda" role="list" aria-label="Caminos de estudios">
+      {rutas.map((r, i) => (
+        <li class={`nl__ruta nl__ruta--${i}`}><i aria-hidden="true"></i><b>{r.t}</b><span>{r.d}</span><span class="nl__sr">. {caminos[i]?.giro.t}.</span></li>
+      ))}
+    </ul>
+
+    {!claro && <p class="nl__frase">No hay una sola forma de llegar. Hay muchas, y te ayudamos a encontrar <em>la tuya</em>.</p>}
+  </div>
+</div>
+
+<script>
+  // Al entrar en pantalla, los tres caminos se dibujan a la vez y aparecen los giros
+  document.querySelectorAll<HTMLElement>('[data-nl]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('nl--quieto'); return; }
+    el.classList.add('nl--vivo');
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      el.classList.add('nl--llega');
+      setTimeout(() => el.classList.add('nl--hecho'), 2800);
+    }, { threshold: 0.15 }).observe(el);
+  });
+</script>
+
+<style>
+  .nl { --c0: var(--acento); --c1: #f6f1e8; --c2: #9fc22e; display: grid; gap: 1.5rem; margin-top: 3rem; justify-items: center; }
+  :global(html[data-color='fucsia']) .nl { --c1: var(--fucsia); --c2: #f6f1e8; }
+  .nl p { margin: 0; }
+
+  .nl__tu span { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--crema); color: #161412; font-family: var(--titular); font-weight: 800; font-size: 1.375rem; }
+
+  /* El mapa: en móvil, vertical; en ordenador, horizontal */
+  .nl__mapa { position: relative; width: min(100%, 22.5rem); aspect-ratio: 360 / 580; margin-block: -0.75rem; }
+  .nl__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .nl__svg--h { display: none; }
+  .nl__svg--h .nl__trazo { stroke-width: 5; }
+  .nl__trazo { stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .nl__camino--0 { --c: var(--c0); }
+  .nl__camino--1 { --c: var(--c1); }
+  .nl__camino--2 { --c: var(--c2); }
+  .nl__camino--2 .nl__trazo { stroke-dasharray: 0.012 0.008; }
+  .nl__punto { fill: var(--c); stroke: #161412; stroke-width: 3; }
+
+  .nl__giro { position: absolute; left: var(--vx); top: var(--vy); translate: -50% calc(-50% - 2.25rem); white-space: nowrap; width: max-content; padding: 0.375rem 0.75rem; border-radius: 999px; background: #161412; box-shadow: inset 0 0 0 1.5px var(--c); color: var(--crema); font-size: 0.875rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; }
+  .nl__giro--0 { --c: var(--c0); }
+  .nl__giro--1 { --c: var(--c1); }
+  .nl__giro--2 { --c: var(--c2); }
+  @media (max-width: 63.99rem) { .nl__giro--2 { translate: -88% calc(-50% - 2.25rem); } }
+
+  .nl__meta { display: grid; justify-items: center; gap: 0.375rem; text-align: center; }
+  .nl__globo { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 2px solid var(--acento); color: var(--crema); margin-bottom: 0.375rem; }
+  .nl__globo svg { width: 2.25rem; height: 2.25rem; }
+  .nl__resultado { font-family: var(--titular); font-weight: 800; font-size: 1.375rem; line-height: 1.1; letter-spacing: -0.015em; color: var(--crema); }
+  .nl__donde { font-size: 0.9375rem; color: var(--gris); }
+
+  .nl__leyenda { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; justify-self: stretch; }
+  .nl__ruta { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgb(246 241 232 / 0.14); }
+  .nl__ruta i { height: 4px; border-radius: 999px; background: var(--c); }
+  .nl__ruta--0 { --c: var(--c0); }
+  .nl__ruta--1 { --c: var(--c1); }
+  .nl__ruta--2 i { background: repeating-linear-gradient(90deg, var(--c2) 0 6px, transparent 6px 10px); }
+  .nl__ruta b { font-family: var(--titular); font-weight: 700; font-size: 1rem; line-height: 1.25; color: var(--crema); }
+  .nl__ruta span { font-size: 0.9375rem; font-weight: 600; color: var(--gris); font-variant-numeric: tabular-nums; }
+  .nl__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .nl__frase { margin-top: 1.5rem !important; max-width: 24ch; text-align: center; font-family: var(--titular); font-weight: 700; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.12; letter-spacing: -0.025em; color: var(--crema); text-wrap: balance; }
+
+  /* Tema claro: el lima y el fucsia llevan un ribete negro para leerse sobre el papel; el tercer camino va en negro */
+  .nl__borde { display: none; }
+  :global(html) .nl.nl--claro { --c0: var(--acento); --c1: var(--fucsia); --c2: #161412; }
+  .nl--claro .nl__borde { display: block; stroke: #161412; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .nl--claro .nl__svg--h .nl__borde { stroke-width: 8.5; }
+  .nl--claro .nl__camino--2 .nl__borde { display: none; }
+  .nl--claro .nl__punto { stroke: var(--papel, #f6f3ec); }
+  .nl--claro .nl__tu span { background: #161412; color: var(--crema); }
+  .nl--claro .nl__giro { background: #fff; color: #161412; box-shadow: inset 0 0 0 1.5px #161412, 0 8px 20px -12px rgb(22 20 18 / 0.35); display: inline-flex; align-items: center; gap: 0.4375rem; }
+  .nl--claro .nl__giro::before { content: ''; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px #161412; }
+  .nl--claro .nl__globo { border-color: #161412; background: var(--acento); color: #161412; }
+  .nl--claro .nl__resultado, .nl--claro .nl__ruta b { color: #161412; }
+  .nl--claro .nl__donde, .nl--claro .nl__ruta span { color: var(--gris-oscuro, #5c554d); }
+  .nl--claro .nl__ruta { border-bottom-color: rgb(22 20 18 / 0.14); }
+  .nl--claro .nl__ruta--0 i, .nl--claro .nl__ruta--1 i { height: 6px; box-shadow: 0 0 0 1.5px #161412; }
+
+  /* Movimiento: los caminos se dibujan, los giros aparecen después y los puntos recorren cada camino */
+  .nl--vivo :is(.nl__trazo, .nl__borde) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .nl--llega :is(.nl__trazo, .nl__borde) { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s cubic-bezier(0.65, 0, 0.35, 1); }
+  .nl--llega .nl__camino--1 :is(.nl__trazo, .nl__borde) { transition-delay: 0.2s; }
+  .nl--llega .nl__camino--2 :is(.nl__trazo, .nl__borde) { transition-delay: 0.4s; }
+  /* Al terminar de dibujarse, el tercero recupera su línea discontinua */
+  .nl--hecho .nl__camino--2 .nl__trazo { stroke-dasharray: 0.012 0.008; transition: none; }
+  .nl--vivo .nl__giro { opacity: 0; scale: 0.85; }
+  .nl--llega .nl__giro { opacity: 1; scale: 1; transition: opacity 400ms ease, scale 500ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+  .nl--llega .nl__giro--0 { transition-delay: 1.3s; }
+  .nl--llega .nl__giro--1 { transition-delay: 1.6s; }
+  .nl--llega .nl__giro--2 { transition-delay: 1.9s; }
+  .nl--vivo:not(.nl--llega) .nl__punto, .nl--quieto .nl__punto { display: none; }
+  .nl--vivo:not(.nl--llega) .nl__svg { visibility: hidden; }
+
+  @media (min-width: 64rem) {
+    .nl { max-width: 72rem; margin-inline: auto; margin-top: 4rem; grid-template-columns: 6rem minmax(0, 1fr) 13rem; column-gap: 1.5rem; row-gap: 2.5rem; align-items: center; }
+    .nl__tu span { width: 6rem; height: 6rem; font-size: 1.5rem; }
+    .nl__mapa { width: 100%; aspect-ratio: 1000 / 440; margin: 0; }
+    .nl__svg--v { display: none; }
+    .nl__svg--h { display: block; }
+    .nl__giro { left: var(--hx); top: var(--hy); translate: -50% -50%; max-width: none; white-space: nowrap; font-size: 0.9375rem; }
+    .nl__meta { justify-items: start; text-align: left; }
+    .nl__globo { width: 6rem; height: 6rem; }
+    .nl__globo svg { width: 3rem; height: 3rem; }
+    .nl__resultado { font-size: 1.5rem; }
+    .nl__leyenda { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; }
+    .nl__ruta { grid-template-columns: 2rem auto; row-gap: 0.25rem; padding: 0 0 0 0; border: 0; }
+    .nl__ruta span:not(.nl__sr) { grid-column: 2; }
+    .nl__ruta b { font-size: 1.125rem; }
+    .nl__frase { grid-column: 1 / -1; justify-self: center; margin-top: 1rem !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nl__trazo, .nl__borde, .nl__giro { transition: none !important; } }
+</style>

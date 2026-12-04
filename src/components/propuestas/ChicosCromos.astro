@@ -1,0 +1,84 @@
+---
+// PROPUESTA B · «Jóvenes como tú» como pcromos: fotos grandes, frase encima y nombre en pegatina.
+// El último pcromo es «Tú» y lleva al test. En móvil se pasan con el dedo. PLACEHOLDER: personas reales.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { CTA_PRINCIPAL } from '../../config';
+interface Props { personas: { nombre: string; edad: number; cita: string; alt: string; foto: ImageMetadata }[] }
+const { personas } = Astro.props;
+const ENCUADRE: Record<string, string> = { Nil: '50% 30%', Alba: '50% 20%', Jan: '50% 25%', 'Sofía': '50% 22%' };
+const GIRO = ['-3deg', '2deg', '-1.5deg', '3deg', '-2deg'];
+---
+
+<div class="prop-chicos prop-chicos--cromos" data-placeholder="true">
+  <ul class="pcromos" role="list" aria-label="Testimonios" data-pcromos>
+    {personas.map((p, i) => (
+      <li class="pcromo" style={`--giro:${GIRO[i % GIRO.length]}; --i:${i}`}>
+        <Image class="pcromo__foto" src={p.foto} alt={p.alt} width={640} quality={75} style={`object-position:${ENCUADRE[p.nombre] ?? '50% 25%'}`} />
+        <p class="pcromo__quien">{p.nombre}, {p.edad}</p>
+        <p class="pcromo__cita">«{p.cita}»</p>
+      </li>
+    ))}
+    <li class="pcromo pcromo--tu" style={`--giro:${GIRO[4]}; --i:${personas.length}`}>
+      <a href={CTA_PRINCIPAL.href} aria-label="Haz el test gratis">
+        <span class="pcromo__tu">Tú</span>
+        <span class="pcromo__flecha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<script>
+  // Los pcromos se reparten al entrar en pantalla (en ordenador). Sin JavaScript o con «reducir movimiento», ya están puestos
+  document.querySelectorAll<HTMLElement>('[data-pcromos]').forEach((lista) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lista.classList.add('pcromos--vivo');
+    new IntersectionObserver(([e], obs) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      lista.classList.add('pcromos--llega');
+    }, { threshold: 0.2 }).observe(lista);
+  });
+</script>
+
+<style>
+  .pcromos { list-style: none; margin: 0; padding: 1rem var(--margen) 2rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(74vw, 18rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen); scrollbar-width: none; margin-inline: calc(var(--margen) * -1); }
+  .pcromos::-webkit-scrollbar { display: none; }
+  .pcromo { position: relative; scroll-snap-align: start; aspect-ratio: 3 / 4; border-radius: 1.5rem; overflow: hidden; background: var(--tarjeta, #24201c); rotate: calc(var(--giro) * 0.5); box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.9); }
+  .pcromo p { margin: 0; }
+  .pcromo__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+  /* Velo de abajo arriba para que la frase se lea siempre */
+  .pcromo:not(.pcromo--tu)::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(to top, rgb(22 20 18 / 0.94) 15%, rgb(22 20 18 / 0)); pointer-events: none; }
+  .pcromo__cita { position: absolute; z-index: 1; left: 1.125rem; right: 1.125rem; bottom: 1.125rem; font-family: var(--titular); font-weight: 700; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.015em; color: var(--crema); text-wrap: balance; }
+  /* Pegatina con el nombre */
+  .pcromo__quien { position: absolute; z-index: 1; top: 0.875rem; left: 0.875rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: var(--crema); color: #161412; font-size: 0.875rem; font-weight: 700; line-height: 1.1; rotate: -4deg; box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.8); }
+  .pcromo:nth-child(even) .pcromo__quien { rotate: 3deg; }
+  :global(html[data-color='fucsia']) .pcromo:nth-child(odd) .pcromo__quien { background: var(--acento); }
+  :global(html[data-color='fucsia']) .pcromo:nth-child(even) .pcromo__quien { background: var(--fucsia); }
+
+  /* «Tú»: pcromo vacío en crema, a la espera de tu foto */
+  .pcromo--tu { background: var(--crema); box-shadow: inset 0 0 0 2px rgb(22 20 18 / 0.08), 0 18px 40px -22px rgb(0 0 0 / 0.9); }
+  .pcromo--tu a { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.25rem; text-decoration: none; color: #161412; border-radius: inherit; }
+  .pcromo--tu a::before { content: ''; position: absolute; inset: 0.875rem; border: 1.5px dashed rgb(22 20 18 / 0.3); border-radius: 1rem; }
+  .pcromo__tu { font-family: var(--titular); font-weight: 800; font-size: 4rem; line-height: 1; letter-spacing: -0.04em; }
+  .pcromo__flecha { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--acento); color: #161412; transition: translate 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pcromo__flecha svg { width: 1.375rem; height: 1.375rem; }
+  .pcromo--tu a:hover .pcromo__flecha { translate: 4px 0; }
+  .pcromo--tu a:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; }
+  :global(html[data-color='fucsia']) .pcromo--tu a::before { border-color: rgb(255 79 180 / 0.6); }
+
+  @media (min-width: 64rem) {
+    .pcromos { overflow: visible; margin-inline: 0; padding: 1.5rem 0 1rem; grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; justify-content: center; }
+    .pcromo { rotate: var(--giro); margin-inline: -0.375rem; transition: rotate 500ms cubic-bezier(0.16, 1, 0.3, 1), translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .pcromo:nth-child(even) { translate: 0 2.5rem; }
+    .pcromo:hover { rotate: 0deg; translate: 0 -0.75rem; z-index: 2; }
+    .pcromo:hover .pcromo__foto { scale: 1.04; }
+    .pcromo__cita { font-size: 1.25rem; }
+    /* Reparto: cada pcromo cae en su sitio, uno detrás de otro */
+    .pcromos--vivo .pcromo { opacity: 0; translate: 0 3rem; rotate: 0deg; }
+    .pcromos--llega .pcromo { opacity: 1; translate: 0 0; rotate: var(--giro); transition: opacity 500ms ease calc(var(--i) * 120ms), translate 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 120ms), rotate 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 120ms); }
+    .pcromos--llega .pcromo:nth-child(even) { translate: 0 2.5rem; }
+    .pcromos--llega .pcromo:hover { rotate: 0deg; translate: 0 -0.75rem; transition-delay: 0s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pcromo, .pcromo__foto, .pcromo__flecha { transition: none !important; } }
+</style>
